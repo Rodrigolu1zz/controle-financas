@@ -1,0 +1,62 @@
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Router } from '@angular/router';
+import { Observable, tap } from 'rxjs';
+
+export interface AuthResponse {
+  token: string;
+  usuarioId: string;
+  nome: string;
+  email: string;
+}
+
+const STORAGE_KEY = 'financas_auth';
+
+@Injectable({ providedIn: 'root' })
+export class AuthService {
+  private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
+  private readonly apiUrl = 'http://localhost:8080/api/v1/auth';
+
+  private readonly _sessao = signal<AuthResponse | null>(this.carregarSessao());
+
+  readonly sessao = this._sessao.asReadonly();
+  readonly autenticado = computed(() => this._sessao() !== null);
+
+  login(email: string, senha: string): Observable<AuthResponse> {
+    return this.http.post<AuthResponse>(`${this.apiUrl}/login`, { email, senha }).pipe(
+      tap((res) => this.salvarSessao(res))
+    );
+  }
+
+  registrar(nome: string, email: string, senha: string): Observable<AuthResponse> {
+    return this.http.post<AuthResponse>(`${this.apiUrl}/registrar`, { nome, email, senha }).pipe(
+      tap((res) => this.salvarSessao(res))
+    );
+  }
+
+  getToken(): string | null {
+    return this._sessao()?.token ?? null;
+  }
+
+  sair(): void {
+    localStorage.removeItem(STORAGE_KEY);
+    this._sessao.set(null);
+    this.router.navigate(['/login']);
+  }
+
+  private salvarSessao(res: AuthResponse): void {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(res));
+    this._sessao.set(res);
+  }
+
+  private carregarSessao(): AuthResponse | null {
+    const salvo = localStorage.getItem(STORAGE_KEY);
+    if (!salvo) return null;
+    try {
+      return JSON.parse(salvo) as AuthResponse;
+    } catch {
+      return null;
+    }
+  }
+}

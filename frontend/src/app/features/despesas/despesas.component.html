@@ -1,0 +1,92 @@
+<main class="container">
+  <header class="topo">
+    <div>
+      <h1>Despesas</h1>
+      <p class="subtitulo">Acompanhe contas a pagar e registre pagamentos totais ou parciais</p>
+    </div>
+    <button class="btn-primario" (click)="mostrarForm.set(!mostrarForm())">
+      {{ mostrarForm() ? 'Cancelar' : '+ Nova Despesa' }}
+    </button>
+  </header>
+
+  @if (erro()) {
+    <div class="alerta-erro">{{ erro() }}</div>
+  }
+
+  @if (mostrarForm()) {
+    <form class="card-form" (ngSubmit)="criar()">
+      <h3>Cadastrar despesa</h3>
+      <div class="form-grid">
+        <input type="text" [(ngModel)]="descricao" name="descricao" placeholder="Descrição (ex: Energia)" required />
+        <input type="text" [(ngModel)]="categoria" name="categoria" placeholder="Categoria (ex: Moradia)" required />
+        <input type="number" step="0.01" min="0.01" [(ngModel)]="valorTotal" name="valorTotal" placeholder="Valor (R$)" required />
+        <input type="date" [(ngModel)]="dataVencimento" name="dataVencimento" />
+        <select [(ngModel)]="contaIdPagamentoImediato" name="contaId">
+          <option value="">Deixar pendente (pagar depois)</option>
+          @for (c of contas(); track c.id) {
+            <option [value]="c.id">Já pagar via {{ c.nome }}</option>
+          }
+        </select>
+      </div>
+      <button type="submit" class="btn-primario">Salvar despesa</button>
+    </form>
+  }
+
+  <div class="abas">
+    @for (st of ['TODOS', 'PENDENTE', 'PARCIAL', 'CONCLUIDA']; track st) {
+      <button class="aba" [class.ativa]="filtroStatus() === st" (click)="filtroStatus.set($any(st))">
+        {{ st }}
+      </button>
+    }
+  </div>
+
+  <div class="lista-cards">
+    @for (d of despesasFiltradas(); track d.id) {
+      <article class="card-item">
+        <div class="item-topo">
+          <div>
+            <strong>{{ d.descricao }}</strong>
+            <span class="meta">{{ d.categoria }} · Venc. {{ d.dataVencimento | date:'dd/MM/yyyy' }}</span>
+          </div>
+          <span class="status" [class]="d.status.toLowerCase()">{{ d.status }}</span>
+        </div>
+
+        <div class="barra-bg">
+          <div class="barra-fill" [style.width.%]="percentualPago(d)"></div>
+        </div>
+
+        <div class="item-rodape">
+          <span class="valores">
+            Pago: <strong>{{ d.valorPago | currency:'BRL':'symbol':'1.2-2' }}</strong> de
+            <strong>{{ d.valorTotal | currency:'BRL':'symbol':'1.2-2' }}</strong>
+            @if (d.valorRestante > 0) {
+              <small>(faltam {{ d.valorRestante | currency:'BRL':'symbol':'1.2-2' }})</small>
+            }
+          </span>
+          <div class="acoes">
+            @if (d.status === 'PENDENTE' || d.status === 'PARCIAL') {
+              <button class="btn-pagar" (click)="abrirModalPagamento(d)">Pagar</button>
+            }
+            @if (d.status === 'PENDENTE') {
+              <button class="btn-cancelar" (click)="cancelar(d)">Cancelar</button>
+            }
+          </div>
+        </div>
+      </article>
+    } @empty {
+      <p class="vazio">Nenhuma despesa encontrada neste filtro.</p>
+    }
+  </div>
+
+  @if (despesaSelecionada(); as sel) {
+    <app-modal-liquidacao
+      titulo="Registrar Pagamento"
+      [descricaoItem]="sel.descricao"
+      [valorRestante]="sel.valorRestante"
+      [contas]="contas()"
+      [erro]="erroModal()"
+      (confirmar)="confirmarPagamento($event)"
+      (fechar)="despesaSelecionada.set(null)"
+    />
+  }
+</main>

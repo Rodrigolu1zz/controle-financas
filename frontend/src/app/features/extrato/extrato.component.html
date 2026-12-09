@@ -1,0 +1,85 @@
+<main class="container">
+  <header class="topo">
+    <div>
+      <h1>Extrato</h1>
+      <p class="subtitulo">Histórico de entradas, saídas e lançamentos avulsos</p>
+    </div>
+    <button class="btn-primario" (click)="mostrarForm.set(!mostrarForm())">
+      {{ mostrarForm() ? 'Cancelar' : '+ Lançamento Avulso' }}
+    </button>
+  </header>
+
+  @if (erro()) {
+    <div class="alerta-erro">{{ erro() }}</div>
+  }
+
+  @if (mostrarForm()) {
+    <form class="card-form" (ngSubmit)="registrar()">
+      <h3>Novo saque ou depósito avulso</h3>
+      <div class="form-grid">
+        <select [(ngModel)]="novaContaId" name="contaId" required>
+          @for (c of contas(); track c.id) {
+            <option [value]="c.id">{{ c.nome }}</option>
+          }
+        </select>
+        <select [(ngModel)]="novoTipo" name="tipo">
+          <option value="SAIDA">Saída (Saque/Pagamento)</option>
+          <option value="ENTRADA">Entrada (Depósito)</option>
+        </select>
+        <input type="number" step="0.01" min="0.01" [(ngModel)]="novoValor" name="valor" placeholder="Valor (R$)" required />
+        <input type="date" [(ngModel)]="novaData" name="data" />
+        <input type="text" [(ngModel)]="novaDescricao" name="descricao" placeholder="Descrição (opcional)" />
+      </div>
+      <button type="submit" class="btn-primario">Registrar</button>
+    </form>
+  }
+
+  <section class="filtros">
+    <select [(ngModel)]="filtroContaId" (change)="carregarExtrato()">
+      <option value="">Todas as contas</option>
+      @for (c of contas(); track c.id) {
+        <option [value]="c.id">{{ c.nome }}</option>
+      }
+    </select>
+    <select [(ngModel)]="filtroTipo" (change)="carregarExtrato()">
+      <option value="">Entradas e Saídas</option>
+      <option value="ENTRADA">Somente Entradas</option>
+      <option value="SAIDA">Somente Saídas</option>
+    </select>
+  </section>
+
+  <table class="tabela">
+    <thead>
+      <tr>
+        <th>Data</th>
+        <th>Conta</th>
+        <th>Descrição</th>
+        <th>Origem</th>
+        <th class="direita">Valor</th>
+        <th class="direita">Ação</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (m of movimentacoes(); track m.id) {
+        <tr>
+          <td>{{ m.data | date:'dd/MM/yyyy' }}</td>
+          <td>{{ nomeDaConta(m.contaId) }}</td>
+          <td>{{ m.descricao || '—' }}</td>
+          <td><span class="badge">{{ m.origem }}</span></td>
+          <td class="direita" [class.entrada]="m.tipo === 'ENTRADA'" [class.saida]="m.tipo === 'SAIDA'">
+            {{ m.tipo === 'ENTRADA' ? '+' : '-' }} {{ m.valor | currency:'BRL':'symbol':'1.2-2' }}
+          </td>
+          <td class="direita">
+            @if (m.origem !== 'TRANSFERENCIA') {
+              <button class="btn-estornar" (click)="estornar(m)">Estornar</button>
+            } @else {
+              <span class="nota-muted">Via Transferências</span>
+            }
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="6" class="vazio">Nenhuma movimentação encontrada.</td></tr>
+      }
+    </tbody>
+  </table>
+</main>

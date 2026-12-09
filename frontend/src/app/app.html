@@ -1,0 +1,20 @@
+@if (auth.autenticado()) {
+  <nav class="navbar">
+    <div class="nav-conteudo">
+      <span class="marca">Finanças</span>
+      <div class="nav-links">
+        <a routerLink="/" routerLinkActive="ativo" [routerLinkActiveOptions]="{ exact: true }">Dashboard</a>
+        <a routerLink="/extrato" routerLinkActive="ativo">Extrato</a>
+        <a routerLink="/transferencias" routerLinkActive="ativo">Transferências</a>
+        <a routerLink="/despesas" routerLinkActive="ativo">Despesas</a>
+        <a routerLink="/receitas" routerLinkActive="ativo">Receitas</a>
+      </div>
+      <div class="nav-usuario">
+        <span class="usuario-nome">{{ auth.sessao()?.nome }}</span>
+        <button class="btn-sair" (click)="auth.sair()">Sair</button>
+      </div>
+    </div>
+  </nav>
+}
+
+<router-outlet />

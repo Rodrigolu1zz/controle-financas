@@ -1,0 +1,25 @@
+.container { max-width: 920px; margin: 0 auto; padding: 32px 20px; font-family: system-ui, -apple-system, sans-serif; color: #1f2937; }
+.topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; gap: 16px; }
+.topo h1 { margin: 0; font-size: 1.6rem; }
+.subtitulo { margin: 4px 0 0; color: #6b7280; font-size: 0.95rem; }
+
+.card-saldo-geral { background: #1d4ed8; color: #ffffff; padding: 28px; border-radius: 16px; margin-bottom: 24px; display: flex; flex-direction: column; gap: 6px; }
+.card-saldo-geral .label { font-size: 0.9rem; opacity: 0.85; }
+.card-saldo-geral .valor-grande { font-size: 2.2rem; font-weight: 700; }
+
+.grid-contas { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.card-conta { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 18px; }
+.card-conta-topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.badge { font-size: 0.72rem; background: #eff6ff; color: #1d4ed8; padding: 3px 8px; border-radius: 999px; font-weight: 600; }
+.saldo-conta { font-size: 1.35rem; font-weight: 600; margin: 0; }
+.nota-fora { color: #6b7280; display: block; margin-top: 6px; }
+
+.card-form { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px; margin-bottom: 24px; }
+.card-form h3 { margin: 0 0 14px; font-size: 1.05rem; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.form-grid input, .form-grid select { padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 0.95rem; }
+.checkbox-label { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; }
+
+.btn-primario { background: #1d4ed8; color: #ffffff; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+.btn-primario:hover { background: #1e40af; }
+.alerta-erro { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; padding: 12px 16px; border-radius: 8px; margin-bottom: 20px; }

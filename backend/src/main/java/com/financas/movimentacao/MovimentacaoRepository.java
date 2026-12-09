@@ -1,0 +1,27 @@
+package com.financas.movimentacao;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.math.BigDecimal;
+import java.util.Collection;
+import java.util.List;
+import java.util.UUID;
+
+public interface MovimentacaoRepository extends JpaRepository<Movimentacao, UUID> {
+
+    List<Movimentacao> findByContaIdInOrderByDataDescCriadoEmDesc(Collection<UUID> contaIds);
+
+    void deleteByTransferenciaId(UUID transferenciaId);
+
+    List<Movimentacao> findByDespesaIdOrderByDataDescCriadoEmDesc(UUID despesaId);
+
+    List<Movimentacao> findByReceitaIdOrderByDataDescCriadoEmDesc(UUID receitaId);
+
+    @Query("SELECT COALESCE(SUM(m.valor), 0) FROM Movimentacao m WHERE m.despesaId = :despesaId")
+    BigDecimal somarValorPorDespesa(@Param("despesaId") UUID despesaId);
+
+    @Query("SELECT COALESCE(SUM(m.valor), 0) FROM Movimentacao m WHERE m.receitaId = :receitaId")
+    BigDecimal somarValorPorReceita(@Param("receitaId") UUID receitaId);
+}

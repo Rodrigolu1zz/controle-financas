@@ -1,0 +1,69 @@
+<main class="container">
+  <header class="topo">
+    <div>
+      <h1>Controle de Finanças</h1>
+      <p class="subtitulo">Visão geral do seu saldo e contas ativas</p>
+    </div>
+    <button class="btn-primario" (click)="mostrarFormulario.set(!mostrarFormulario())">
+      {{ mostrarFormulario() ? 'Cancelar' : '+ Nova Conta' }}
+    </button>
+  </header>
+
+  @if (erro()) {
+    <div class="alerta-erro">{{ erro() }}</div>
+  }
+
+  <section class="card-saldo-geral">
+    <span class="label">Saldo Geral</span>
+    <strong class="valor-grande">
+      {{ saldoGeral() | currency:'BRL':'symbol':'1.2-2' }}
+    </strong>
+  </section>
+
+  @if (mostrarFormulario()) {
+    <form class="card-form" (ngSubmit)="criarConta()">
+      <h3>Cadastrar nova conta</h3>
+      <div class="form-grid">
+        <input type="text" [(ngModel)]="novoNome" name="nome" placeholder="Nome (ex: Poupança)" required />
+        <select [(ngModel)]="novoTipo" name="tipo">
+          @for (t of tiposConta; track t) {
+            <option [value]="t">{{ t }}</option>
+          }
+        </select>
+        <input type="number" step="0.01" [(ngModel)]="novoSaldoInicial" name="saldoInicial" placeholder="Saldo inicial" />
+        <label class="checkbox-label">
+          <input type="checkbox" [(ngModel)]="incluirNoSaldoGeral" name="incluir" />
+          Incluir no saldo geral
+        </label>
+      </div>
+      <button type="submit" class="btn-primario">Salvar conta</button>
+    </form>
+  }
+
+  <section class="secao-contas">
+    <h2>Minhas Contas</h2>
+
+    @if (carregando()) {
+      <p>Carregando contas...</p>
+    } @else {
+      <div class="grid-contas">
+        @for (conta of contas(); track conta.id) {
+          <article class="card-conta">
+            <div class="card-conta-topo">
+              <strong>{{ conta.nome }}</strong>
+              <span class="badge">{{ conta.tipo }}</span>
+            </div>
+            <p class="saldo-conta">
+              {{ conta.saldoAtual | currency:'BRL':'symbol':'1.2-2' }}
+            </p>
+            @if (!conta.incluirNoSaldoGeral) {
+              <small class="nota-fora">Fora do saldo geral</small>
+            }
+          </article>
+        } @empty {
+          <p>Nenhuma conta cadastrada ainda.</p>
+        }
+      </div>
+    }
+  </section>
+</main>

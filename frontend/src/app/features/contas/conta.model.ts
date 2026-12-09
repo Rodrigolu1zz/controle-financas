@@ -1,0 +1,23 @@
+export type TipoConta = 'CORRENTE' | 'POUPANCA' | 'CARTEIRA' | 'INVESTIMENTO' | 'OUTRA';
+
+export interface Conta {
+  id: string;
+  nome: string;
+  tipo: TipoConta;
+  saldoInicial: number;
+  saldoAtual: number;
+  incluirNoSaldoGeral: boolean;
+  ativa: boolean;
+}
+
+export interface ContasResumo {
+  saldoGeral: number;
+  contas: Conta[];
+}
+
+export interface CriarContaRequest {
+  nome: string;
+  tipo: TipoConta;
+  saldoInicial: number;
+  incluirNoSaldoGeral: boolean;
+}

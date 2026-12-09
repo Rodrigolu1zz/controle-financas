@@ -1,0 +1,52 @@
+<main class="auth-wrapper">
+  <section class="auth-card">
+    <h1>{{ modoCadastro() ? 'Criar conta' : 'Entrar no Finanças' }}</h1>
+    <p class="subtitulo">
+      {{ modoCadastro() ? 'Cadastre-se para controlar suas contas e despesas' : 'Acesse com seu e-mail e senha' }}
+    </p>
+
+    @if (erro()) {
+      <div class="alerta-erro">{{ erro() }}</div>
+    }
+
+    <form (ngSubmit)="enviar()" class="auth-form">
+      @if (modoCadastro()) {
+        <div>
+          <label>Nome</label>
+          <input type="text" [(ngModel)]="nome" name="nome" placeholder="Seu nome" required />
+        </div>
+      }
+
+      <div>
+        <label>E-mail</label>
+        <input type="email" [(ngModel)]="email" name="email" placeholder="voce@exemplo.com" required />
+      </div>
+
+      <div>
+        <label>Senha</label>
+        <input type="password" [(ngModel)]="senha" name="senha" placeholder="Mínimo 6 caracteres" minlength="6" required />
+      </div>
+
+      <button type="submit" class="btn-primario" [disabled]="carregando()">
+        {{ carregando() ? 'Aguarde...' : (modoCadastro() ? 'Cadastrar' : 'Entrar') }}
+      </button>
+    </form>
+
+    <p class="rodape-troca">
+      {{ modoCadastro() ? 'Já tem conta?' : 'Ainda não tem conta?' }}
+      <button type="button" class="btn-link" (click)="alternarModo()">
+        {{ modoCadastro() ? 'Fazer login' : 'Criar conta' }}
+      </button>
+    </p>
+  </section>
+  @if (sucessoModal()) {
+    <div class="overlay">
+      <div class="modal-sucesso">
+        <div class="icone-check">✓</div>
+        <h2>Login Efetuado com Sucesso!</h2>
+        <p>Carregando sua tela inicial...</p>
+        <button type="button" class="btn-primario" (click)="irParaInicio()">Continuar</button>
+      </div>
+    </div>
+  }
+</main>

@@ -1,0 +1,92 @@
+<main class="container">
+  <header class="topo">
+    <div>
+      <h1>Receitas</h1>
+      <p class="subtitulo">Controle entradas previstas e registre recebimentos totais ou parciais</p>
+    </div>
+    <button class="btn-primario" (click)="mostrarForm.set(!mostrarForm())">
+      {{ mostrarForm() ? 'Cancelar' : '+ Nova Receita' }}
+    </button>
+  </header>
+
+  @if (erro()) {
+    <div class="alerta-erro">{{ erro() }}</div>
+  }
+
+  @if (mostrarForm()) {
+    <form class="card-form" (ngSubmit)="criar()">
+      <h3>Cadastrar receita</h3>
+      <div class="form-grid">
+        <input type="text" [(ngModel)]="descricao" name="descricao" placeholder="Descrição (ex: Freelance)" required />
+        <input type="text" [(ngModel)]="categoria" name="categoria" placeholder="Categoria (ex: Trabalho)" required />
+        <input type="number" step="0.01" min="0.01" [(ngModel)]="valorPrevisto" name="valorPrevisto" placeholder="Valor (R$)" required />
+        <input type="date" [(ngModel)]="dataPrevista" name="dataPrevista" />
+        <select [(ngModel)]="contaIdRecebimentoImediato" name="contaId">
+          <option value="">Deixar prevista (receber depois)</option>
+          @for (c of contas(); track c.id) {
+            <option [value]="c.id">Já receber em {{ c.nome }}</option>
+          }
+        </select>
+      </div>
+      <button type="submit" class="btn-primario">Salvar receita</button>
+    </form>
+  }
+
+  <div class="abas">
+    @for (st of ['TODOS', 'PENDENTE', 'PARCIAL', 'CONCLUIDA']; track st) {
+      <button class="aba" [class.ativa]="filtroStatus() === st" (click)="filtroStatus.set($any(st))">
+        {{ st }}
+      </button>
+    }
+  </div>
+
+  <div class="lista-cards">
+    @for (r of receitasFiltradas(); track r.id) {
+      <article class="card-item">
+        <div class="item-topo">
+          <div>
+            <strong>{{ r.descricao }}</strong>
+            <span class="meta">{{ r.categoria }} · Prev. {{ r.dataPrevista | date:'dd/MM/yyyy' }}</span>
+          </div>
+          <span class="status" [class]="r.status.toLowerCase()">{{ r.status }}</span>
+        </div>
+
+        <div class="barra-bg">
+          <div class="barra-fill" [style.width.%]="percentualRecebido(r)"></div>
+        </div>
+
+        <div class="item-rodape">
+          <span class="valores">
+            Recebido: <strong>{{ r.valorRecebido | currency:'BRL':'symbol':'1.2-2' }}</strong> de
+            <strong>{{ r.valorPrevisto | currency:'BRL':'symbol':'1.2-2' }}</strong>
+            @if (r.valorRestante > 0) {
+              <small>(faltam {{ r.valorRestante | currency:'BRL':'symbol':'1.2-2' }})</small>
+            }
+          </span>
+          <div class="acoes">
+            @if (r.status === 'PENDENTE' || r.status === 'PARCIAL') {
+              <button class="btn-receber" (click)="abrirModalRecebimento(r)">Receber</button>
+            }
+            @if (r.status === 'PENDENTE') {
+              <button class="btn-cancelar" (click)="cancelar(r)">Cancelar</button>
+            }
+          </div>
+        </div>
+      </article>
+    } @empty {
+      <p class="vazio">Nenhuma receita encontrada neste filtro.</p>
+    }
+  </div>
+
+  @if (receitaSelecionada(); as sel) {
+    <app-modal-liquidacao
+      titulo="Registrar Recebimento"
+      [descricaoItem]="sel.descricao"
+      [valorRestante]="sel.valorRestante"
+      [contas]="contas()"
+      [erro]="erroModal()"
+      (confirmar)="confirmarRecebimento($event)"
+      (fechar)="receitaSelecionada.set(null)"
+    />
+  }
+</main>

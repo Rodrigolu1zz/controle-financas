@@ -1,0 +1,75 @@
+package com.financas.conta;
+
+import com.financas.conta.dto.ContaRequest;
+import com.financas.conta.dto.ContaResponse;
+import com.financas.conta.dto.ContasResumoResponse;
+import jakarta.persistence.EntityNotFoundException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+@Service
+public class ContaService {
+
+    private final ContaRepository contaRepository;
+
+    public ContaService(ContaRepository contaRepository) {
+        this.contaRepository = contaRepository;
+    }
+
+    @Transactional(readOnly = true)
+    public ContasResumoResponse listarComSaldos(UUID usuarioId) {
+        List<Conta> contas = contaRepository.findByUsuarioIdAndAtivaTrueOrderByNomeAsc(usuarioId);
+
+        Map<UUID, BigDecimal> saldosPorConta = contaRepository.buscarSaldosPorUsuario(usuarioId).stream()
+                .collect(Collectors.toMap(SaldoContaProjection::getContaId, SaldoContaProjection::getSaldoAtual));
+
+        List<ContaResponse> itens = contas.stream()
+                .map(c -> ContaResponse.de(c, saldosPorConta.getOrDefault(c.getId(), c.getSaldoInicial())))
+                .toList();
+
+        BigDecimal saldoGeral = itens.stream()
+                .filter(ContaResponse::incluirNoSaldoGeral)
+                .map(ContaResponse::saldoAtual)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        return new ContasResumoResponse(saldoGeral, itens);
+    }
+
+    @Transactional
+    public ContaResponse criar(UUID usuarioId, ContaRequest req) {
+        boolean incluir = req.incluirNoSaldoGeral() == null || req.incluirNoSaldoGeral();
+        Conta conta = new Conta(usuarioId, req.nome().trim(), req.tipo(), req.saldoInicial(), incluir);
+        Conta salva = contaRepository.save(conta);
+        return ContaResponse.de(salva, salva.getSaldoInicial());
+    }
+
+    @Transactional
+    public ContaResponse atualizar(UUID usuarioId, UUID contaId, ContaRequest req) {
+        Conta conta = contaRepository.findByIdAndUsuarioId(contaId, usuarioId)
+                .orElseThrow(() -> new EntityNotFoundException("Conta não encontrada"));
+
+        boolean incluir = req.incluirNoSaldoGeral() != null ? req.incluirNoSaldoGeral() : conta.isIncluirNoSaldoGeral();
+        conta.atualizar(req.nome().trim(), req.tipo(), incluir);
+
+        BigDecimal saldoAtual = contaRepository.buscarSaldosPorUsuario(usuarioId).stream()
+                .filter(s -> s.getContaId().equals(contaId))
+                .map(SaldoContaProjection::getSaldoAtual)
+                .findFirst()
+                .orElse(conta.getSaldoInicial());
+
+        return ContaResponse.de(conta, saldoAtual);
+    }
+
+    @Transactional
+    public void arquivar(UUID usuarioId, UUID contaId) {
+        Conta conta = contaRepository.findByIdAndUsuarioId(contaId, usuarioId)
+                .orElseThrow(() -> new EntityNotFoundException("Conta não encontrada"));
+        conta.arquivar();
+    }
+}

@@ -1,0 +1,48 @@
+<div class="overlay" (click)="fechar.emit()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <header class="modal-topo">
+      <h3>{{ titulo }}</h3>
+      <button type="button" class="btn-fechar" (click)="fechar.emit()">✕</button>
+    </header>
+
+    <p class="resumo-item">
+      <strong>{{ descricaoItem }}</strong> — Restante:
+      <strong>{{ valorRestante | currency:'BRL':'symbol':'1.2-2' }}</strong>
+    </p>
+
+    @if (erro) {
+      <div class="alerta-erro">{{ erro }}</div>
+    }
+
+    <form (ngSubmit)="enviar()" class="modal-form">
+      <div>
+        <label>Conta</label>
+        <select [(ngModel)]="contaId" name="contaId" required>
+          @for (c of contas; track c.id) {
+            <option [value]="c.id">{{ c.nome }} ({{ c.saldoAtual | currency:'BRL':'symbol':'1.2-2' }})</option>
+          }
+        </select>
+      </div>
+
+      <div>
+        <label>Valor (pode informar um valor menor para pagamento parcial)</label>
+        <input type="number" step="0.01" min="0.01" [max]="valorRestante" [(ngModel)]="valor" name="valor" required />
+      </div>
+
+      <div>
+        <label>Data</label>
+        <input type="date" [(ngModel)]="data" name="data" required />
+      </div>
+
+      <div>
+        <label>Observação (opcional)</label>
+        <input type="text" [(ngModel)]="descricao" name="descricao" placeholder="Ex: 1ª parte pela Conta Corrente" />
+      </div>
+
+      <div class="modal-acoes">
+        <button type="button" class="btn-secundario" (click)="fechar.emit()">Cancelar</button>
+        <button type="submit" class="btn-primario">Confirmar</button>
+      </div>
+    </form>
+  </div>
+</div>
