@@ -1,5 +1,6 @@
 import { Component, effect, inject, signal } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from './core/auth/auth.service';
 import { ThemeService } from './core/theme/theme.service';
@@ -8,9 +9,12 @@ import { ContasService } from './features/contas/contas.service';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, CurrencyPipe],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, CurrencyPipe, FormsModule],
   templateUrl: './app.html',
-  styleUrl: './app.css'
+  styleUrl: './app.css',
+  host: {
+    '(document:click)': 'fecharMenus()'
+  }
 })
 export class App {
   readonly auth = inject(AuthService);
@@ -18,6 +22,17 @@ export class App {
   private readonly contasService = inject(ContasService);
 
   saldoTopo = signal<number | null>(null);
+  ocultarSaldo = signal(false);
+
+  menuPerfilAberto = signal(false);
+  menuNotificacoesAberto = signal(false);
+
+  modalSenhaAberto = signal(false);
+  senhaAtual = '';
+  novaSenha = '';
+  confirmarSenha = '';
+  erroSenha = signal<string | null>(null);
+  sucessoSenha = signal<string | null>(null);
 
   constructor() {
     effect(() => {
@@ -28,6 +43,7 @@ export class App {
         });
       } else {
         this.saldoTopo.set(null);
+        this.fecharMenus();
       }
     });
   }
@@ -36,5 +52,68 @@ export class App {
     const nome = this.auth.sessao()?.nome?.trim() ?? 'U';
     const partes = nome.split(/\s+/);
     return (partes[0][0] + (partes[1]?.[0] ?? '')).toUpperCase();
+  }
+
+  alternarSaldo(): void {
+    this.ocultarSaldo.update((v) => !v);
+  }
+
+  alternarMenuPerfil(event: Event): void {
+    event.stopPropagation();
+    this.menuNotificacoesAberto.set(false);
+    this.menuPerfilAberto.update((v) => !v);
+  }
+
+  alternarNotificacoes(event: Event): void {
+    event.stopPropagation();
+    this.menuPerfilAberto.set(false);
+    this.menuNotificacoesAberto.update((v) => !v);
+  }
+
+  fecharMenus(): void {
+    this.menuPerfilAberto.set(false);
+    this.menuNotificacoesAberto.set(false);
+  }
+
+  abrirModalSenha(): void {
+    this.fecharMenus();
+    this.senhaAtual = '';
+    this.novaSenha = '';
+    this.confirmarSenha = '';
+    this.erroSenha.set(null);
+    this.sucessoSenha.set(null);
+    this.modalSenhaAberto.set(true);
+  }
+
+  fecharModalSenha(): void {
+    this.modalSenhaAberto.set(false);
+  }
+
+  salvarNovaSenha(): void {
+    this.erroSenha.set(null);
+    this.sucessoSenha.set(null);
+
+    if (!this.senhaAtual || !this.novaSenha || !this.confirmarSenha) {
+      this.erroSenha.set('Preencha todos os campos.');
+      return;
+    }
+
+    if (this.novaSenha.length < 6) {
+      this.erroSenha.set('A nova senha deve ter pelo menos 6 caracteres.');
+      return;
+    }
+
+    if (this.novaSenha !== this.confirmarSenha) {
+      this.erroSenha.set('A confirmação não confere com a nova senha.');
+      return;
+    }
+
+    // Próximo passo: conectar ao endpoint PATCH /api/v1/auth/senha
+    this.sucessoSenha.set('Formulário validado! Falta apenas conectar ao endpoint no backend.');
+  }
+
+  sair(): void {
+    this.fecharMenus();
+    this.auth.sair();
   }
 }
