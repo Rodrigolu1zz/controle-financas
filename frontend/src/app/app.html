@@ -1,38 +1,51 @@
 @if (auth.autenticado()) {
   <div class="shell">
-    <aside class="sidebar">
+    @if (sidebarMobileAberta()) {
+      <div class="sidebar-backdrop" (click)="fecharSidebarMobile()"></div>
+    }
+
+    <aside class="sidebar" [class.aberta]="sidebarMobileAberta()">
       <div class="sidebar-marca">
-        <span class="logo-icone">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2">
-            <path d="M12 3C7 3 4 7 4 12c0 4 3 8 8 9 5-1 8-5 8-9 0-5-3-9-8-9z"/>
-            <path d="M8 14l3-3 2 2 4-4"/>
+        <div class="marca-esq">
+          <span class="logo-icone">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 3C7 3 4 7 4 12c0 4 3 8 8 9 5-1 8-5 8-9 0-5-3-9-8-9z"/>
+              <path d="M8 14l3-3 2 2 4-4"/>
+            </svg>
+          </span>
+          <span class="logo-texto">Fineasy</span>
+        </div>
+
+        <button type="button" class="btn-fechar-sidebar" (click)="fecharSidebarMobile()" aria-label="Fechar menu">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
           </svg>
-        </span>
-        <span class="logo-texto">Fineasy</span>
+        </button>
       </div>
 
       <nav class="sidebar-nav">
-        <a routerLink="/" routerLinkActive="ativo" [routerLinkActiveOptions]="{ exact: true }">
+        <a routerLink="/" routerLinkActive="ativo" [routerLinkActiveOptions]="{ exact: true }" (click)="fecharSidebarMobile()">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
           <span>Início</span>
         </a>
-        <a routerLink="/extrato" routerLinkActive="ativo">
+        <a routerLink="/extrato" routerLinkActive="ativo" (click)="fecharSidebarMobile()">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
           <span>Extrato</span>
         </a>
-        <a routerLink="/cartoes" routerLinkActive="ativo">
+        <a routerLink="/cartoes" routerLinkActive="ativo" (click)="fecharSidebarMobile()">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
           <span>Cartões</span>
         </a>
-        <a routerLink="/transferencias" routerLinkActive="ativo">
+        <a routerLink="/transferencias" routerLinkActive="ativo" (click)="fecharSidebarMobile()">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 10l-4 4 4 4M3 14h14M17 4l4 4-4 4M21 8H7"/></svg>
           <span>Transferências</span>
         </a>
-        <a routerLink="/despesas" routerLinkActive="ativo">
+        <a routerLink="/despesas" routerLinkActive="ativo" (click)="fecharSidebarMobile()">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
           <span>Despesas</span>
         </a>
-        <a routerLink="/receitas" routerLinkActive="ativo">
+        <a routerLink="/receitas" routerLinkActive="ativo" (click)="fecharSidebarMobile()">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
           <span>Receitas</span>
         </a>
@@ -57,94 +70,104 @@
 
     <div class="area-principal">
       <header class="topbar">
-        @if (saldoTopo() !== null) {
-          <div class="pilula-saldo">
-            <span class="pilula-icone">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5"/>
-                <circle cx="16.5" cy="13" r="1.2" fill="currentColor"/>
-              </svg>
-            </span>
-            <div class="pilula-saldo-info">
-              <div class="pilula-saldo-label">
-                <small>Saldo em conta</small>
-                <button type="button" class="btn-olho" (click)="alternarSaldo()" [title]="ocultarSaldo() ? 'Mostrar saldo' : 'Ocultar saldo'">
+        <button type="button" class="btn-menu-mobile" (click)="alternarSidebarMobile()" aria-label="Abrir menu">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <line x1="3" y1="12" x2="21" y2="12"/>
+            <line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
+
+        <div class="topbar-direita">
+          @if (saldoTopo() !== null) {
+            <div class="pilula-saldo">
+              <span class="pilula-icone">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5"/>
+                  <circle cx="16.5" cy="13" r="1.2" fill="currentColor"/>
+                </svg>
+              </span>
+              <div class="pilula-saldo-info">
+                <div class="pilula-saldo-label">
+                  <small>Saldo em conta</small>
+                  <button type="button" class="btn-olho" (click)="alternarSaldo()" [title]="ocultarSaldo() ? 'Mostrar saldo' : 'Ocultar saldo'">
+                    @if (ocultarSaldo()) {
+                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                        <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                        <line x1="1" y1="1" x2="23" y2="23"/>
+                      </svg>
+                    } @else {
+                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                      </svg>
+                    }
+                  </button>
+                </div>
+                <strong>
                   @if (ocultarSaldo()) {
-                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
-                      <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
-                      <line x1="1" y1="1" x2="23" y2="23"/>
-                    </svg>
+                    R$ •••••
                   } @else {
-                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-                      <circle cx="12" cy="12" r="3"/>
-                    </svg>
+                    {{ saldoTopo() | currency:'BRL':'symbol':'1.2-2' }}
                   }
+                </strong>
+              </div>
+            </div>
+          }
+
+          <div class="pilula-perfil" (click)="$event.stopPropagation()">
+            <button type="button" class="btn-icone-topo" (click)="alternarNotificacoes($event)" title="Notificações">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+              </svg>
+            </button>
+
+            <span class="divisor-pilula"></span>
+
+            <button type="button" class="btn-perfil" (click)="alternarMenuPerfil($event)" [attr.aria-expanded]="menuPerfilAberto()">
+              <span class="avatar-topo">{{ iniciais() }}</span>
+              <svg class="chevron" [class.aberto]="menuPerfilAberto()" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M6 9l6 6 6-6"/>
+              </svg>
+            </button>
+
+            @if (menuNotificacoesAberto()) {
+              <div class="dropdown-menu dropdown-notificacoes">
+                <div class="dropdown-header">
+                  <strong>Notificações</strong>
+                </div>
+                <p class="notificacao-vazia">Nenhuma notificação por enquanto.</p>
+              </div>
+            }
+
+            @if (menuPerfilAberto()) {
+              <div class="dropdown-menu">
+                <div class="dropdown-header">
+                  <small>Conectado como</small>
+                  <strong>{{ auth.sessao()?.nome }}</strong>
+                </div>
+
+                <button type="button" class="dropdown-item" (click)="abrirModalSenha()">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="11" width="18" height="11" rx="2"/>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                  </svg>
+                  <span>Trocar senha</span>
+                </button>
+
+                <button type="button" class="dropdown-item perigo" (click)="sair()">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                    <polyline points="16 17 21 12 16 7"/>
+                    <line x1="21" y1="12" x2="9" y2="12"/>
+                  </svg>
+                  <span>Sair</span>
                 </button>
               </div>
-              <strong>
-                @if (ocultarSaldo()) {
-                  R$ •••••
-                } @else {
-                  {{ saldoTopo() | currency:'BRL':'symbol':'1.2-2' }}
-                }
-              </strong>
-            </div>
+            }
           </div>
-        }
-
-        <div class="pilula-perfil" (click)="$event.stopPropagation()">
-          <button type="button" class="btn-icone-topo" (click)="alternarNotificacoes($event)" title="Notificações">
-            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
-              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
-            </svg>
-          </button>
-
-          <span class="divisor-pilula"></span>
-
-          <button type="button" class="btn-perfil" (click)="alternarMenuPerfil($event)" [attr.aria-expanded]="menuPerfilAberto()">
-            <span class="avatar-topo">{{ iniciais() }}</span>
-            <svg class="chevron" [class.aberto]="menuPerfilAberto()" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2">
-              <path d="M6 9l6 6 6-6"/>
-            </svg>
-          </button>
-
-          @if (menuNotificacoesAberto()) {
-            <div class="dropdown-menu dropdown-notificacoes">
-              <div class="dropdown-header">
-                <strong>Notificações</strong>
-              </div>
-              <p class="notificacao-vazia">Nenhuma notificação por enquanto.</p>
-            </div>
-          }
-
-          @if (menuPerfilAberto()) {
-            <div class="dropdown-menu">
-              <div class="dropdown-header">
-                <small>Conectado como</small>
-                <strong>{{ auth.sessao()?.nome }}</strong>
-              </div>
-
-              <button type="button" class="dropdown-item" (click)="abrirModalSenha()">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-                  <rect x="3" y="11" width="18" height="11" rx="2"/>
-                  <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-                </svg>
-                <span>Trocar senha</span>
-              </button>
-
-              <button type="button" class="dropdown-item perigo" (click)="sair()">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-                  <polyline points="16 17 21 12 16 7"/>
-                  <line x1="21" y1="12" x2="9" y2="12"/>
-                </svg>
-                <span>Sair</span>
-              </button>
-            </div>
-          }
         </div>
       </header>
 

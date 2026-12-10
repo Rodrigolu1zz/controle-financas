@@ -1,12 +1,12 @@
 .container {
-  max-width: 960px;
+  max-width: 1020px;
   margin: 0 auto;
-  padding: 24px 20px;
+  padding: 24px 20px 40px;
   color: var(--text-primary);
 }
 
 .topo {
-  margin-bottom: 20px;
+  margin-bottom: 22px;
 }
 
 .topo h1 {
@@ -26,22 +26,41 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 16px;
-  padding: 20px;
+  padding: 22px;
   margin-bottom: 28px;
   box-shadow: var(--shadow-card);
 }
 
+.card-form-topo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.icone-titulo {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--transfer-soft);
+  color: var(--brand-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
 .card-form h3 {
-  margin: 0 0 14px;
+  margin: 0;
   font-size: 1.05rem;
   color: var(--text-primary);
 }
 
 .form-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
   gap: 14px;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
 }
 
 .form-grid label {
@@ -81,32 +100,49 @@
   color: var(--text-primary);
 }
 
-.tabela {
-  width: 100%;
-  border-collapse: collapse;
+.form-acoes {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.secao-titulo {
+  margin: 0 0 14px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.tabela-wrapper {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 16px;
-  overflow: hidden;
+  overflow-x: auto;
   box-shadow: var(--shadow-card);
+}
+
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 640px;
 }
 
 .tabela th,
 .tabela td {
-  padding: 13px 16px;
+  padding: 14px 16px;
   border-bottom: 1px solid var(--border);
   text-align: left;
   font-size: 0.92rem;
   color: var(--text-primary);
+  vertical-align: middle;
 }
 
 .tabela th {
   background: var(--surface-blue);
   color: var(--text-secondary);
   font-weight: 600;
-  font-size: 0.84rem;
+  font-size: 0.78rem;
   text-transform: uppercase;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
 }
 
 .tabela tbody tr:last-child td {
@@ -117,19 +153,89 @@
   background: var(--surface-blue);
 }
 
+.fluxo-contas {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.icone-transferencia {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--transfer-soft);
+  color: var(--brand-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.conta-chip {
+  display: inline-block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: var(--surface-blue);
+  border: 1px solid var(--border);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.seta-fluxo {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.texto-secundario {
+  color: var(--text-secondary) !important;
+  white-space: nowrap;
+}
+
 .direita {
   text-align: right !important;
+  white-space: nowrap;
 }
 
 .valor {
-  font-weight: 600;
-  color: var(--brand-secondary);
+  font-weight: 700;
+  color: var(--brand-secondary) !important;
 }
 
 .vazio {
-  text-align: center !important;
+  padding: 40px 20px !important;
+}
+
+.estado-vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+}
+
+.estado-vazio-icone {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--transfer-soft);
+  color: var(--brand-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+
+.estado-vazio strong {
+  font-size: 1rem;
+  color: var(--text-primary);
+}
+
+.estado-vazio p {
+  margin: 0;
+  font-size: 0.88rem;
   color: var(--text-secondary);
-  padding: 28px !important;
 }
 
 .btn-primario {
@@ -148,6 +254,9 @@
 }
 
 .btn-estornar {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   background: var(--expense-soft);
   color: var(--expense);
   border: 1px solid transparent;

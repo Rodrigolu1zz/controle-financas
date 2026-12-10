@@ -12,7 +12,15 @@
   }
 
   <form class="card-form" (ngSubmit)="transferir()">
-    <h3>Nova transferência</h3>
+    <div class="card-form-topo">
+      <span class="icone-titulo">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M7 10l-4 4 4 4M3 14h14M17 4l4 4-4 4M21 8H7"/>
+        </svg>
+      </span>
+      <h3>Nova transferência</h3>
+    </div>
+
     <div class="form-grid">
       <div>
         <label>Conta de origem</label>
@@ -43,34 +51,71 @@
         <input type="text" [(ngModel)]="descricao" name="descricao" placeholder="Ex: Reserva do mês" />
       </div>
     </div>
-    <button type="submit" class="btn-primario">Transferir</button>
+
+    <div class="form-acoes">
+      <button type="submit" class="btn-primario">Realizar transferência</button>
+    </div>
   </form>
 
-  <h2>Histórico</h2>
-  <table class="tabela">
-    <thead>
-      <tr>
-        <th>Data</th>
-        <th>Origem → Destino</th>
-        <th>Descrição</th>
-        <th class="direita">Valor</th>
-        <th class="direita">Ação</th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (t of transferencias(); track t.id) {
+  <h2 class="secao-titulo">Histórico de transferências</h2>
+
+  <div class="tabela-wrapper">
+    <table class="tabela">
+      <thead>
         <tr>
-          <td>{{ t.data | date:'dd/MM/yyyy' }}</td>
-          <td><strong>{{ nomeDaConta(t.contaOrigemId) }}</strong> → <strong>{{ nomeDaConta(t.contaDestinoId) }}</strong></td>
-          <td>{{ t.descricao || '—' }}</td>
-          <td class="direita valor">{{ t.valor | currency:'BRL':'symbol':'1.2-2' }}</td>
-          <td class="direita">
-            <button class="btn-estornar" (click)="estornar(t.id)">Estornar</button>
-          </td>
+          <th>Origem → Destino</th>
+          <th>Data</th>
+          <th>Descrição</th>
+          <th class="direita">Valor</th>
+          <th class="direita">Ação</th>
         </tr>
-      } @empty {
-        <tr><td colspan="5" class="vazio">Nenhuma transferência registrada ainda.</td></tr>
-      }
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        @for (t of transferencias(); track t.id) {
+          <tr>
+            <td>
+              <div class="fluxo-contas">
+                <span class="icone-transferencia">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M7 10l-4 4 4 4M3 14h14M17 4l4 4-4 4M21 8H7"/>
+                  </svg>
+                </span>
+                <span class="conta-chip">{{ nomeDaConta(t.contaOrigemId) }}</span>
+                <svg class="seta-fluxo" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M5 12h14M13 6l6 6-6 6"/>
+                </svg>
+                <span class="conta-chip">{{ nomeDaConta(t.contaDestinoId) }}</span>
+              </div>
+            </td>
+            <td class="texto-secundario">{{ t.data | date:'dd/MM/yyyy' }}</td>
+            <td>{{ t.descricao || '—' }}</td>
+            <td class="direita valor">{{ t.valor | currency:'BRL':'symbol':'1.2-2' }}</td>
+            <td class="direita">
+              <button type="button" class="btn-estornar" (click)="estornar(t.id)">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M3 7v6h6"/>
+                  <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
+                </svg>
+                <span>Estornar</span>
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="vazio">
+              <div class="estado-vazio">
+                <span class="estado-vazio-icone">
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M7 10l-4 4 4 4M3 14h14M17 4l4 4-4 4M21 8H7"/>
+                  </svg>
+                </span>
+                <strong>Nenhuma transferência registrada ainda</strong>
+                <p>Use o formulário acima para movimentar saldo entre suas contas.</p>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
 </main>

@@ -4,6 +4,15 @@
   background: var(--bg);
 }
 
+.sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.5);
+  backdrop-filter: blur(2px);
+  z-index: 70;
+  animation: fadeIn 0.18s ease-out;
+}
+
 .sidebar {
   width: 240px;
   flex-shrink: 0;
@@ -20,8 +29,33 @@
 .sidebar-marca {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 10px;
   padding: 0 8px 28px;
+}
+
+.marca-esq {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-fechar-sidebar {
+  display: none;
+  background: rgba(255, 255, 255, 0.08);
+  border: none;
+  color: var(--sidebar-text-inactive);
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.btn-fechar-sidebar:hover {
+  background: var(--sidebar-hover);
+  color: #FFFFFF;
 }
 
 .logo-icone {
@@ -116,10 +150,32 @@
 
 .topbar {
   display: flex;
-  justify-content: flex-end;
   align-items: center;
+  justify-content: space-between;
   gap: 12px;
   padding: 18px 28px 0;
+}
+
+.btn-menu-mobile {
+  display: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: var(--shadow-card);
+  flex-shrink: 0;
+}
+
+.topbar-direita {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
 }
 
 .pilula-saldo {
@@ -142,6 +198,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .pilula-saldo-label {
@@ -173,6 +230,7 @@
 .pilula-saldo strong {
   font-size: 0.98rem;
   color: var(--text-primary);
+  white-space: nowrap;
 }
 
 .pilula-perfil {
@@ -260,6 +318,7 @@
   padding: 8px;
   box-shadow: var(--shadow-card);
   z-index: 50;
+  animation: dropdownIn 0.16s ease-out;
 }
 
 .dropdown-notificacoes {
@@ -334,11 +393,13 @@
   position: fixed;
   inset: 0;
   background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(2px);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 20px;
   z-index: 100;
+  animation: fadeIn 0.18s ease-out;
 }
 
 .modal-card {
@@ -350,6 +411,7 @@
   padding: 22px;
   box-shadow: var(--shadow-card);
   color: var(--text-primary);
+  animation: modalIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .modal-topo {
@@ -456,4 +518,90 @@
   border-radius: 10px;
   font-size: 0.86rem;
   margin-bottom: 12px;
+}
+
+/* Animações */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes dropdownIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes modalIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Responsividade */
+@media (max-width: 900px) {
+  .sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    z-index: 80;
+    transform: translateX(-100%);
+    transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .sidebar.aberta {
+    transform: translateX(0);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  }
+
+  .btn-menu-mobile,
+  .btn-fechar-sidebar {
+    display: inline-flex;
+  }
+
+  .topbar {
+    padding: 14px 16px 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .topbar-direita {
+    gap: 8px;
+  }
+
+  .pilula-saldo {
+    padding: 6px 12px 6px 8px;
+    gap: 8px;
+  }
+
+  .pilula-icone {
+    width: 30px;
+    height: 30px;
+  }
+
+  .pilula-saldo strong {
+    font-size: 0.88rem;
+  }
+
+  .pilula-perfil {
+    padding: 4px 8px;
+    gap: 4px;
+  }
+
+  .btn-icone-topo,
+  .avatar-topo {
+    width: 30px;
+    height: 30px;
+  }
 }

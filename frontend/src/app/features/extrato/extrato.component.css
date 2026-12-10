@@ -1,7 +1,7 @@
 .container {
-  max-width: 960px;
+  max-width: 1020px;
   margin: 0 auto;
-  padding: 24px 20px;
+  padding: 24px 20px 40px;
   color: var(--text-primary);
 }
 
@@ -9,8 +9,9 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20px;
+  margin-bottom: 22px;
   gap: 16px;
+  flex-wrap: wrap;
 }
 
 .topo h1 {
@@ -30,27 +31,45 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 16px;
-  padding: 20px;
-  margin-bottom: 20px;
+  padding: 22px;
+  margin-bottom: 22px;
   box-shadow: var(--shadow-card);
 }
 
+.card-form-topo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.icone-titulo {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--brand-soft);
+  color: var(--brand-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
 .card-form h3 {
-  margin: 0 0 14px;
+  margin: 0;
   font-size: 1.05rem;
   color: var(--text-primary);
 }
 
 .form-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
   gap: 12px;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 
 .form-grid input,
-.form-grid select,
-.filtros select {
+.form-grid select {
   padding: 10px 12px;
   background: var(--surface-blue);
   color: var(--text-primary);
@@ -66,51 +85,88 @@
 }
 
 .form-grid input:focus,
-.form-grid select:focus,
-.filtros select:focus {
+.form-grid select:focus {
   border-color: var(--brand-primary);
   box-shadow: 0 0 0 3px var(--brand-soft);
 }
 
 .form-grid select option,
-.filtros select option {
+.filtro-pilula select option {
   background: var(--surface);
   color: var(--text-primary);
 }
 
+.form-acoes {
+  display: flex;
+  justify-content: flex-end;
+}
+
 .filtros {
   display: flex;
-  gap: 12px;
+  gap: 10px;
   margin-bottom: 16px;
   flex-wrap: wrap;
+}
+
+.filtro-pilula {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0 14px;
+  color: var(--text-secondary);
+  box-shadow: var(--shadow-card);
+  transition: border-color 0.15s ease;
+}
+
+.filtro-pilula:focus-within {
+  border-color: var(--brand-primary);
+}
+
+.filtro-pilula select {
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text-primary);
+  font-size: 0.88rem;
+  font-weight: 500;
+  padding: 9px 4px 9px 0;
+  cursor: pointer;
+}
+
+.tabela-wrapper {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow-x: auto;
+  box-shadow: var(--shadow-card);
 }
 
 .tabela {
   width: 100%;
   border-collapse: collapse;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  overflow: hidden;
-  box-shadow: var(--shadow-card);
+  min-width: 680px;
 }
 
 .tabela th,
 .tabela td {
-  padding: 13px 16px;
+  padding: 14px 16px;
   border-bottom: 1px solid var(--border);
   text-align: left;
   font-size: 0.92rem;
   color: var(--text-primary);
+  vertical-align: middle;
 }
 
 .tabela th {
   background: var(--surface-blue);
   color: var(--text-secondary);
   font-weight: 600;
-  font-size: 0.84rem;
+  font-size: 0.78rem;
   text-transform: uppercase;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
 }
 
 .tabela tbody tr:last-child td {
@@ -121,38 +177,126 @@
   background: var(--surface-blue);
 }
 
+.celula-mov {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.icone-tipo {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.icone-tipo.tipo-entrada {
+  background: var(--income-soft);
+  color: var(--income);
+}
+
+.icone-tipo.tipo-saida {
+  background: var(--expense-soft);
+  color: var(--expense);
+}
+
+.icone-tipo.tipo-transferencia {
+  background: var(--transfer-soft);
+  color: var(--brand-secondary);
+}
+
+.mov-descricao {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.texto-secundario {
+  color: var(--text-secondary) !important;
+  white-space: nowrap;
+}
+
+.conta-chip {
+  display: inline-block;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  background: var(--surface-blue);
+  border: 1px solid var(--border);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
 .direita {
   text-align: right !important;
+  white-space: nowrap;
 }
 
 .entrada {
-  color: var(--income);
-  font-weight: 600;
+  color: var(--income) !important;
+  font-weight: 700;
 }
 
 .saida {
-  color: var(--expense);
-  font-weight: 600;
+  color: var(--expense) !important;
+  font-weight: 700;
 }
 
 .badge {
   font-size: 0.72rem;
-  background: var(--brand-soft);
-  color: var(--brand-secondary);
+  background: var(--surface-blue);
+  color: var(--text-secondary);
   padding: 4px 10px;
   border-radius: 999px;
   font-weight: 600;
+  letter-spacing: 0.02em;
 }
 
-.vazio {
-  text-align: center !important;
-  color: var(--text-secondary);
-  padding: 28px !important;
+.badge.badge-transferencia {
+  background: var(--transfer-soft);
+  color: var(--brand-secondary);
 }
 
 .nota-muted {
   font-size: 0.78rem;
   color: var(--text-muted);
+}
+
+.vazio {
+  padding: 40px 20px !important;
+}
+
+.estado-vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+}
+
+.estado-vazio-icone {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--brand-soft);
+  color: var(--brand-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+
+.estado-vazio strong {
+  font-size: 1rem;
+  color: var(--text-primary);
+}
+
+.estado-vazio p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
 }
 
 .btn-primario {
@@ -171,6 +315,9 @@
 }
 
 .btn-estornar {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   background: var(--expense-soft);
   color: var(--expense);
   border: 1px solid transparent;

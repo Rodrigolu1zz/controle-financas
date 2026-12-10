@@ -4,7 +4,7 @@
       <h1>Despesas</h1>
       <p class="subtitulo">Acompanhe contas a pagar e registre pagamentos totais ou parciais</p>
     </div>
-    <button class="btn-primario" (click)="mostrarForm.set(!mostrarForm())">
+    <button type="button" class="btn-primario" (click)="mostrarForm.set(!mostrarForm())">
       {{ mostrarForm() ? 'Cancelar' : '+ Nova Despesa' }}
     </button>
   </header>
@@ -15,7 +15,15 @@
 
   @if (mostrarForm()) {
     <form class="card-form" (ngSubmit)="criar()">
-      <h3>Cadastrar despesa</h3>
+      <div class="card-form-topo">
+        <span class="icone-titulo tipo-saida">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 5v14M5 12l7 7 7-7"/>
+          </svg>
+        </span>
+        <h3>Cadastrar despesa</h3>
+      </div>
+
       <div class="form-grid">
         <input type="text" [(ngModel)]="descricao" name="descricao" placeholder="Descrição (ex: Energia)" required />
         <input type="text" [(ngModel)]="categoria" name="categoria" placeholder="Categoria (ex: Moradia)" required />
@@ -28,13 +36,16 @@
           }
         </select>
       </div>
-      <button type="submit" class="btn-primario">Salvar despesa</button>
+
+      <div class="form-acoes">
+        <button type="submit" class="btn-primario">Salvar despesa</button>
+      </div>
     </form>
   }
 
   <div class="abas">
     @for (st of ['TODOS', 'PENDENTE', 'PARCIAL', 'CONCLUIDA']; track st) {
-      <button class="aba" [class.ativa]="filtroStatus() === st" (click)="filtroStatus.set($any(st))">
+      <button type="button" class="aba" [class.ativa]="filtroStatus() === st" (click)="filtroStatus.set($any(st))">
         {{ st }}
       </button>
     }
@@ -44,9 +55,19 @@
     @for (d of despesasFiltradas(); track d.id) {
       <article class="card-item">
         <div class="item-topo">
-          <div>
-            <strong>{{ d.descricao }}</strong>
-            <span class="meta">{{ d.categoria }} · Venc. {{ d.dataVencimento | date:'dd/MM/yyyy' }}</span>
+          <div class="item-identidade">
+            <span class="icone-tipo tipo-saida">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M12 5v14M5 12l7 7 7-7"/>
+              </svg>
+            </span>
+            <div>
+              <strong class="item-titulo">{{ d.descricao }}</strong>
+              <div class="meta-linha">
+                <span class="categoria-chip">{{ d.categoria }}</span>
+                <span class="meta">Venc. {{ d.dataVencimento | date:'dd/MM/yyyy' }}</span>
+              </div>
+            </div>
           </div>
           <span class="status" [class]="d.status.toLowerCase()">{{ d.status }}</span>
         </div>
@@ -65,16 +86,24 @@
           </span>
           <div class="acoes">
             @if (d.status === 'PENDENTE' || d.status === 'PARCIAL') {
-              <button class="btn-pagar" (click)="abrirModalPagamento(d)">Pagar</button>
+              <button type="button" class="btn-pagar" (click)="abrirModalPagamento(d)">Pagar</button>
             }
             @if (d.status === 'PENDENTE') {
-              <button class="btn-cancelar" (click)="cancelar(d)">Cancelar</button>
+              <button type="button" class="btn-cancelar" (click)="cancelar(d)">Cancelar</button>
             }
           </div>
         </div>
       </article>
     } @empty {
-      <p class="vazio">Nenhuma despesa encontrada neste filtro.</p>
+      <div class="card-vazio">
+        <span class="estado-vazio-icone tipo-saida">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 5v14M5 12l7 7 7-7"/>
+          </svg>
+        </span>
+        <strong>Nenhuma despesa encontrada</strong>
+        <p>Altere o filtro acima ou clique em "+ Nova Despesa" para cadastrar.</p>
+      </div>
     }
   </div>
 

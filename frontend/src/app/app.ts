@@ -13,7 +13,8 @@ import { ContasService } from './features/contas/contas.service';
   templateUrl: './app.html',
   styleUrl: './app.css',
   host: {
-    '(document:click)': 'fecharMenus()'
+    '(document:click)': 'fecharMenus()',
+    '(document:keydown.escape)': 'aoPressionarEsc()'
   }
 })
 export class App {
@@ -24,6 +25,7 @@ export class App {
   saldoTopo = signal<number | null>(null);
   ocultarSaldo = signal(false);
 
+  sidebarMobileAberta = signal(false);
   menuPerfilAberto = signal(false);
   menuNotificacoesAberto = signal(false);
 
@@ -44,6 +46,7 @@ export class App {
       } else {
         this.saldoTopo.set(null);
         this.fecharMenus();
+        this.fecharSidebarMobile();
       }
     });
   }
@@ -56,6 +59,14 @@ export class App {
 
   alternarSaldo(): void {
     this.ocultarSaldo.update((v) => !v);
+  }
+
+  alternarSidebarMobile(): void {
+    this.sidebarMobileAberta.update((v) => !v);
+  }
+
+  fecharSidebarMobile(): void {
+    this.sidebarMobileAberta.set(false);
   }
 
   alternarMenuPerfil(event: Event): void {
@@ -73,6 +84,12 @@ export class App {
   fecharMenus(): void {
     this.menuPerfilAberto.set(false);
     this.menuNotificacoesAberto.set(false);
+  }
+
+  aoPressionarEsc(): void {
+    this.fecharMenus();
+    this.fecharSidebarMobile();
+    this.fecharModalSenha();
   }
 
   abrirModalSenha(): void {
@@ -114,6 +131,7 @@ export class App {
 
   sair(): void {
     this.fecharMenus();
+    this.fecharSidebarMobile();
     this.auth.sair();
   }
 }

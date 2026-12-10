@@ -4,7 +4,7 @@
       <h1>Extrato</h1>
       <p class="subtitulo">Histórico de entradas, saídas e lançamentos avulsos</p>
     </div>
-    <button class="btn-primario" (click)="mostrarForm.set(!mostrarForm())">
+    <button type="button" class="btn-primario" (click)="mostrarForm.set(!mostrarForm())">
       {{ mostrarForm() ? 'Cancelar' : '+ Lançamento Avulso' }}
     </button>
   </header>
@@ -15,7 +15,15 @@
 
   @if (mostrarForm()) {
     <form class="card-form" (ngSubmit)="registrar()">
-      <h3>Novo saque ou depósito avulso</h3>
+      <div class="card-form-topo">
+        <span class="icone-titulo">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+        </span>
+        <h3>Novo saque ou depósito avulso</h3>
+      </div>
+
       <div class="form-grid">
         <select [(ngModel)]="novaContaId" name="contaId" required>
           @for (c of contas(); track c.id) {
@@ -30,56 +38,119 @@
         <input type="date" [(ngModel)]="novaData" name="data" />
         <input type="text" [(ngModel)]="novaDescricao" name="descricao" placeholder="Descrição (opcional)" />
       </div>
-      <button type="submit" class="btn-primario">Registrar</button>
+
+      <div class="form-acoes">
+        <button type="submit" class="btn-primario">Registrar lançamento</button>
+      </div>
     </form>
   }
 
   <section class="filtros">
-    <select [(ngModel)]="filtroContaId" (change)="carregarExtrato()">
-      <option value="">Todas as contas</option>
-      @for (c of contas(); track c.id) {
-        <option [value]="c.id">{{ c.nome }}</option>
-      }
-    </select>
-    <select [(ngModel)]="filtroTipo" (change)="carregarExtrato()">
-      <option value="">Entradas e Saídas</option>
-      <option value="ENTRADA">Somente Entradas</option>
-      <option value="SAIDA">Somente Saídas</option>
-    </select>
+    <div class="filtro-pilula">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5"/>
+      </svg>
+      <select [(ngModel)]="filtroContaId" (change)="carregarExtrato()">
+        <option value="">Todas as contas</option>
+        @for (c of contas(); track c.id) {
+          <option [value]="c.id">{{ c.nome }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="filtro-pilula">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+        <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+      </svg>
+      <select [(ngModel)]="filtroTipo" (change)="carregarExtrato()">
+        <option value="">Entradas e Saídas</option>
+        <option value="ENTRADA">Somente Entradas</option>
+        <option value="SAIDA">Somente Saídas</option>
+      </select>
+    </div>
   </section>
 
-  <table class="tabela">
-    <thead>
-      <tr>
-        <th>Data</th>
-        <th>Conta</th>
-        <th>Descrição</th>
-        <th>Origem</th>
-        <th class="direita">Valor</th>
-        <th class="direita">Ação</th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (m of movimentacoes(); track m.id) {
+  <div class="tabela-wrapper">
+    <table class="tabela">
+      <thead>
         <tr>
-          <td>{{ m.data | date:'dd/MM/yyyy' }}</td>
-          <td>{{ nomeDaConta(m.contaId) }}</td>
-          <td>{{ m.descricao || '—' }}</td>
-          <td><span class="badge">{{ m.origem }}</span></td>
-          <td class="direita" [class.entrada]="m.tipo === 'ENTRADA'" [class.saida]="m.tipo === 'SAIDA'">
-            {{ m.tipo === 'ENTRADA' ? '+' : '-' }} {{ m.valor | currency:'BRL':'symbol':'1.2-2' }}
-          </td>
-          <td class="direita">
-            @if (m.origem !== 'TRANSFERENCIA') {
-              <button class="btn-estornar" (click)="estornar(m)">Estornar</button>
-            } @else {
-              <span class="nota-muted">Via Transferências</span>
-            }
-          </td>
+          <th>Movimentação</th>
+          <th>Data</th>
+          <th>Conta</th>
+          <th>Origem</th>
+          <th class="direita">Valor</th>
+          <th class="direita">Ação</th>
         </tr>
-      } @empty {
-        <tr><td colspan="6" class="vazio">Nenhuma movimentação encontrada.</td></tr>
-      }
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        @for (m of movimentacoes(); track m.id) {
+          <tr>
+            <td>
+              <div class="celula-mov">
+                <span
+                  class="icone-tipo"
+                  [class.tipo-transferencia]="m.origem === 'TRANSFERENCIA'"
+                  [class.tipo-entrada]="m.origem !== 'TRANSFERENCIA' && m.tipo === 'ENTRADA'"
+                  [class.tipo-saida]="m.origem !== 'TRANSFERENCIA' && m.tipo === 'SAIDA'"
+                >
+                  @if (m.origem === 'TRANSFERENCIA') {
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <path d="M7 10l-4 4 4 4M3 14h14M17 4l4 4-4 4M21 8H7"/>
+                    </svg>
+                  } @else if (m.tipo === 'ENTRADA') {
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <path d="M12 19V5M5 12l7-7 7 7"/>
+                    </svg>
+                  } @else {
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <path d="M12 5v14M5 12l7 7 7-7"/>
+                    </svg>
+                  }
+                </span>
+                <span class="mov-descricao">{{ m.descricao || 'Sem descrição' }}</span>
+              </div>
+            </td>
+            <td class="texto-secundario">{{ m.data | date:'dd/MM/yyyy' }}</td>
+            <td><span class="conta-chip">{{ nomeDaConta(m.contaId) }}</span></td>
+            <td>
+              <span class="badge" [class.badge-transferencia]="m.origem === 'TRANSFERENCIA'">
+                {{ m.origem }}
+              </span>
+            </td>
+            <td class="direita" [class.entrada]="m.tipo === 'ENTRADA'" [class.saida]="m.tipo === 'SAIDA'">
+              {{ m.tipo === 'ENTRADA' ? '+' : '-' }} {{ m.valor | currency:'BRL':'symbol':'1.2-2' }}
+            </td>
+            <td class="direita">
+              @if (m.origem !== 'TRANSFERENCIA') {
+                <button type="button" class="btn-estornar" (click)="estornar(m)">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M3 7v6h6"/>
+                    <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
+                  </svg>
+                  <span>Estornar</span>
+                </button>
+              } @else {
+                <span class="nota-muted">Via Transferências</span>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6" class="vazio">
+              <div class="estado-vazio">
+                <span class="estado-vazio-icone">
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <rect x="4" y="3" width="16" height="18" rx="2"/>
+                    <path d="M8 8h8M8 12h8M8 16h5"/>
+                  </svg>
+                </span>
+                <strong>Nenhuma movimentação encontrada</strong>
+                <p>Ajuste os filtros acima ou registre um novo lançamento avulso.</p>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
 </main>

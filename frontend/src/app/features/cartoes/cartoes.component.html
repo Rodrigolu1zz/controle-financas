@@ -4,7 +4,7 @@
       <h1>Cartões de Crédito</h1>
       <p class="subtitulo">Gerencie limites, compras parceladas e pagamento de faturas</p>
     </div>
-    <button class="btn-primario" (click)="mostrarFormCartao.set(!mostrarFormCartao())">
+    <button type="button" class="btn-primario" (click)="mostrarFormCartao.set(!mostrarFormCartao())">
       {{ mostrarFormCartao() ? 'Cancelar' : '+ Novo Cartão' }}
     </button>
   </header>
@@ -15,14 +15,26 @@
 
   @if (mostrarFormCartao()) {
     <form class="card-form" (ngSubmit)="criarCartao()">
-      <h3>Cadastrar cartão de crédito</h3>
+      <div class="card-form-topo">
+        <span class="icone-titulo">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="5" width="20" height="14" rx="2"/>
+            <path d="M2 10h20"/>
+          </svg>
+        </span>
+        <h3>Cadastrar cartão de crédito</h3>
+      </div>
+
       <div class="form-grid">
         <input type="text" [(ngModel)]="nomeCartao" name="nomeCartao" placeholder="Nome (ex: Nubank)" required />
         <input type="number" step="0.01" min="1" [(ngModel)]="limiteTotal" name="limiteTotal" placeholder="Limite total (R$)" required />
         <input type="number" min="1" max="31" [(ngModel)]="diaFechamento" name="diaFechamento" placeholder="Dia fechamento" required />
         <input type="number" min="1" max="31" [(ngModel)]="diaVencimento" name="diaVencimento" placeholder="Dia vencimento" required />
       </div>
-      <button type="submit" class="btn-primario">Salvar cartão</button>
+
+      <div class="form-acoes">
+        <button type="submit" class="btn-primario">Salvar cartão</button>
+      </div>
     </form>
   }
 
@@ -34,8 +46,18 @@
         (click)="selecionarCartao(c)"
       >
         <div class="card-credito-topo">
-          <strong>{{ c.nome }}</strong>
-          <small>Fecha dia {{ c.diaFechamento }} · Vence dia {{ c.diaVencimento }}</small>
+          <div class="card-credito-marca">
+            <span class="icone-cartao">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="5" width="20" height="14" rx="2"/>
+                <path d="M2 10h20"/>
+              </svg>
+            </span>
+            <div>
+              <strong>{{ c.nome }}</strong>
+              <small>Fecha dia {{ c.diaFechamento }} · Vence dia {{ c.diaVencimento }}</small>
+            </div>
+          </div>
         </div>
 
         <div class="limite-destaque">
@@ -53,7 +75,16 @@
         </div>
       </article>
     } @empty {
-      <p class="vazio">Nenhum cartão cadastrado ainda.</p>
+      <div class="card-vazio full-span">
+        <span class="estado-vazio-icone">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="2" y="5" width="20" height="14" rx="2"/>
+            <path d="M2 10h20"/>
+          </svg>
+        </span>
+        <strong>Nenhum cartão cadastrado ainda</strong>
+        <p>Clique em "+ Novo Cartão" para começar a controlar limites e faturas.</p>
+      </div>
     }
   </section>
 
@@ -61,14 +92,23 @@
     <section class="painel-faturas">
       <div class="painel-topo">
         <h2>Faturas — {{ cartao.nome }}</h2>
-        <button class="btn-primario" (click)="mostrarFormCompra.set(!mostrarFormCompra())">
+        <button type="button" class="btn-primario" (click)="mostrarFormCompra.set(!mostrarFormCompra())">
           {{ mostrarFormCompra() ? 'Cancelar' : '+ Lançar Compra' }}
         </button>
       </div>
 
       @if (mostrarFormCompra()) {
         <form class="card-form" (ngSubmit)="lancarCompra()">
-          <h3>Nova compra em {{ cartao.nome }}</h3>
+          <div class="card-form-topo">
+            <span class="icone-titulo">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+                <line x1="3" y1="6" x2="21" y2="6"/>
+              </svg>
+            </span>
+            <h3>Nova compra em {{ cartao.nome }}</h3>
+          </div>
+
           <div class="form-grid">
             <input type="text" [(ngModel)]="descCompra" name="descCompra" placeholder="Descrição (ex: Fone)" required />
             <input type="text" [(ngModel)]="catCompra" name="catCompra" placeholder="Categoria (ex: Eletrônicos)" required />
@@ -76,13 +116,17 @@
             <input type="number" min="1" max="48" [(ngModel)]="parcelasCompra" name="parcelasCompra" placeholder="Parcelas (1 a 48)" required />
             <input type="date" [(ngModel)]="dataCompra" name="dataCompra" />
           </div>
-          <button type="submit" class="btn-primario">Registrar compra</button>
+
+          <div class="form-acoes">
+            <button type="submit" class="btn-primario">Registrar compra</button>
+          </div>
         </form>
       }
 
       <div class="abas-faturas">
         @for (f of faturas(); track f.id) {
           <button
+            type="button"
             class="aba-fatura"
             [class.ativa]="faturaDetalhe()?.id === f.id"
             (click)="selecionarFatura(f.id)"
@@ -91,7 +135,16 @@
             <span class="dot" [class]="f.status.toLowerCase()"></span>
           </button>
         } @empty {
-          <p class="vazio">Nenhuma fatura gerada para este cartão ainda. Lance uma compra para começar.</p>
+          <div class="card-vazio full-span">
+            <span class="estado-vazio-icone">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="4" y="3" width="16" height="18" rx="2"/>
+                <path d="M8 8h8M8 12h8M8 16h5"/>
+              </svg>
+            </span>
+            <strong>Nenhuma fatura gerada ainda</strong>
+            <p>Lance uma compra neste cartão para gerar a primeira fatura.</p>
+          </div>
         }
       </div>
 
@@ -109,20 +162,20 @@
           </div>
 
           <div class="fatura-numeros">
-            <div>
+            <div class="fatura-kpi">
               <small>Total da fatura</small>
               <strong>{{ fatura.valorTotal | currency:'BRL':'symbol':'1.2-2' }}</strong>
             </div>
-            <div>
+            <div class="fatura-kpi">
               <small>Já pago</small>
               <strong class="verde">{{ fatura.valorPago | currency:'BRL':'symbol':'1.2-2' }}</strong>
             </div>
-            <div>
+            <div class="fatura-kpi">
               <small>Restante</small>
               <strong class="vermelho">{{ fatura.valorRestante | currency:'BRL':'symbol':'1.2-2' }}</strong>
             </div>
             @if (fatura.valorRestante > 0) {
-              <button class="btn-primario" (click)="erroModal.set(null); abrirModalPagamento.set(true)">
+              <button type="button" class="btn-primario btn-pagar-fatura" (click)="erroModal.set(null); abrirModalPagamento.set(true)">
                 Pagar Fatura
               </button>
             }
@@ -136,14 +189,22 @@
           <ul class="lista-itens">
             @for (item of fatura.itens; track item.id) {
               <li>
-                <div>
-                  <strong>{{ item.descricao }}</strong>
-                  <small class="meta">{{ item.categoria }}</small>
+                <div class="item-linha-esq">
+                  <span class="icone-item compra">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+                      <line x1="3" y1="6" x2="21" y2="6"/>
+                    </svg>
+                  </span>
+                  <div>
+                    <strong>{{ item.descricao }}</strong>
+                    <span class="categoria-chip">{{ item.categoria }}</span>
+                  </div>
                 </div>
                 <strong class="valor-item">{{ item.valor | currency:'BRL':'symbol':'1.2-2' }}</strong>
               </li>
             } @empty {
-              <li class="vazio">Nenhum item lançado.</li>
+              <li class="vazio-inline">Nenhum item lançado nesta fatura.</li>
             }
           </ul>
 
@@ -152,9 +213,16 @@
             <ul class="lista-itens">
               @for (p of fatura.pagamentos; track p.id) {
                 <li>
-                  <div>
-                    <strong>{{ p.descricao || 'Pagamento de fatura' }}</strong>
-                    <small class="meta">{{ p.data | date:'dd/MM/yyyy' }}</small>
+                  <div class="item-linha-esq">
+                    <span class="icone-item pagamento">
+                      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <polyline points="20 6 9 17 4 12"/>
+                      </svg>
+                    </span>
+                    <div>
+                      <strong>{{ p.descricao || 'Pagamento de fatura' }}</strong>
+                      <small class="meta">{{ p.data | date:'dd/MM/yyyy' }}</small>
+                    </div>
                   </div>
                   <strong class="verde">- {{ p.valor | currency:'BRL':'symbol':'1.2-2' }}</strong>
                 </li>
