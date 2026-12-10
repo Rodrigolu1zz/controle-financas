@@ -1,9 +1,11 @@
-import { Component, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs';
 import { AuthService } from './core/auth/auth.service';
 import { ThemeService } from './core/theme/theme.service';
+import { SaldoSyncService } from './core/saldo/saldo-sync.service';
 import { ContasService } from './features/contas/contas.service';
 
 @Component({
@@ -21,6 +23,13 @@ export class App {
   readonly auth = inject(AuthService);
   readonly theme = inject(ThemeService);
   private readonly contasService = inject(ContasService);
+  private readonly saldoSync = inject(SaldoSyncService);
+  private readonly router = inject(Router);
+
+  urlAtual = signal(this.router.url);
+  readonly mostrarShell = computed(
+    () => this.auth.autenticado() && !this.urlAtual().startsWith('/login')
+  );
 
   saldoTopo = signal<number | null>(null);
   ocultarSaldo = signal(false);
@@ -33,12 +42,18 @@ export class App {
   senhaAtual = '';
   novaSenha = '';
   confirmarSenha = '';
+  salvandoSenha = signal(false);
   erroSenha = signal<string | null>(null);
   sucessoSenha = signal<string | null>(null);
 
   constructor() {
+    this.router.events
+      .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
+      .subscribe((e) => this.urlAtual.set(e.urlAfterRedirects));
+
     effect(() => {
-      if (this.auth.autenticado()) {
+      this.saldoSync.versao();
+      if (this.mostrarShell()) {
         this.contasService.listarComSaldos().subscribe({
           next: (res) => this.saldoTopo.set(res.saldoGeral),
           error: () => this.saldoTopo.set(null)
@@ -99,6 +114,7 @@ export class App {
     this.confirmarSenha = '';
     this.erroSenha.set(null);
     this.sucessoSenha.set(null);
+    this.salvandoSenha.set(false);
     this.modalSenhaAberto.set(true);
   }
 
@@ -125,8 +141,21 @@ export class App {
       return;
     }
 
-    // Próximo passo: conectar ao endpoint PATCH /api/v1/auth/senha
-    this.sucessoSenha.set('Formulário validado! Falta apenas conectar ao endpoint no backend.');
+    this.salvandoSenha.set(true);
+    this.auth.alterarSenha(this.senhaAtual, this.novaSenha).subscribe({
+      next: () => {
+        this.salvandoSenha.set(false);
+        this.sucessoSenha.set('Senha alterada com sucesso!');
+        this.senhaAtual = '';
+        this.novaSenha = '';
+        this.confirmarSenha = '';
+        setTimeout(() => this.fecharModalSenha(), 1200);
+      },
+      error: (err) => {
+        this.salvandoSenha.set(false);
+        this.erroSenha.set(err?.error?.detail ?? 'Não foi possível alterar a senha.');
+      }
+    });
   }
 
   sair(): void {

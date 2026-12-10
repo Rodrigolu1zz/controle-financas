@@ -1,5 +1,6 @@
 package com.financas.auth;
 
+import com.financas.auth.dto.AlterarSenhaRequest;
 import com.financas.auth.dto.AuthResponse;
 import com.financas.auth.dto.LoginRequest;
 import com.financas.auth.dto.RegistroRequest;
@@ -15,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.UUID;
 
 @Service
 public class AuthService {
@@ -60,6 +62,23 @@ public class AuthService {
         }
 
         return responderComToken(usuario);
+    }
+
+    @Transactional
+    public void alterarSenha(UUID usuarioId, AlterarSenhaRequest req) {
+        Usuario usuario = usuarioRepository.findById(usuarioId)
+                .orElseThrow(() -> new RegraDeNegocioException("Usuário não encontrado"));
+
+        if (!passwordEncoder.matches(req.senhaAtual(), usuario.getSenhaHash())) {
+            throw new RegraDeNegocioException("Senha atual incorreta");
+        }
+
+        if (passwordEncoder.matches(req.novaSenha(), usuario.getSenhaHash())) {
+            throw new RegraDeNegocioException("A nova senha deve ser diferente da senha atual");
+        }
+
+        usuario.setSenhaHash(passwordEncoder.encode(req.novaSenha()));
+        usuarioRepository.save(usuario);
     }
 
     private AuthResponse responderComToken(Usuario usuario) {

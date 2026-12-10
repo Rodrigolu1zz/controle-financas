@@ -58,15 +58,11 @@
   color: #FFFFFF;
 }
 
-.logo-icone {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: var(--grad-primary);
-  color: #FFFFFF;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.logo-img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  flex-shrink: 0;
 }
 
 .logo-texto {

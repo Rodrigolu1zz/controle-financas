@@ -35,6 +35,10 @@ export class AuthService {
     );
   }
 
+  alterarSenha(senhaAtual: string, novaSenha: string): Observable<void> {
+    return this.http.patch<void>(`${this.apiUrl}/senha`, { senhaAtual, novaSenha });
+  }
+
   getToken(): string | null {
     return this._sessao()?.token ?? null;
   }

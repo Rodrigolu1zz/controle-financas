@@ -34,6 +34,11 @@ public class Usuario {
         this.criadoEm = OffsetDateTime.now();
     }
 
+    public void setSenhaHash(String senhaHash) {
+        this.senhaHash = senhaHash;
+    }
+
+
     public UUID getId() { return id; }
     public String getNome() { return nome; }
     public String getEmail() { return email; }

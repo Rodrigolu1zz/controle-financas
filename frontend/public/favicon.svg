@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="leafGrad" x1="12" y1="54" x2="54" y2="10" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1D4ED8" />
+      <stop offset="55%" stop-color="#2563EB" />
+      <stop offset="100%" stop-color="#38BDF8" />
+    </linearGradient>
+    <linearGradient id="leafShine" x1="18" y1="16" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+
+  
+  <path d="M10 56 L18 47" stroke="#1D4ED8" stroke-width="4.2" stroke-linecap="round" />
+
+  
+  <path d="M16 48 C6 36, 14 10, 54 10 C54 50, 28 58, 16 48 Z" fill="url(#leafGrad)" />
+  <path d="M16 48 C6 36, 14 10, 54 10 C42 22, 28 34, 16 48 Z" fill="url(#leafShine)" />
+
+  
+  <path d="M14 50 Q26 34 45 23" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round" fill="none" />
+  <path d="M35 22 L46 22 L42 32" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+</svg>

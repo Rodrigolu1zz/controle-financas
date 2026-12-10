@@ -1,5 +1,5 @@
-@if (auth.autenticado()) {
-  <div class="shell">
+<div class="shell">
+  @if (mostrarShell()) {
     @if (sidebarMobileAberta()) {
       <div class="sidebar-backdrop" (click)="fecharSidebarMobile()"></div>
     }
@@ -7,12 +7,7 @@
     <aside class="sidebar" [class.aberta]="sidebarMobileAberta()">
       <div class="sidebar-marca">
         <div class="marca-esq">
-          <span class="logo-icone">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2">
-              <path d="M12 3C7 3 4 7 4 12c0 4 3 8 8 9 5-1 8-5 8-9 0-5-3-9-8-9z"/>
-              <path d="M8 14l3-3 2 2 4-4"/>
-            </svg>
-          </span>
+          <img src="favicon.svg" alt="Logo Fineasy" class="logo-img" />
           <span class="logo-texto">Fineasy</span>
         </div>
 
@@ -67,8 +62,10 @@
         </div>
       </div>
     </aside>
+  }
 
-    <div class="area-principal">
+  <div class="area-principal">
+    @if (mostrarShell()) {
       <header class="topbar">
         <button type="button" class="btn-menu-mobile" (click)="alternarSidebarMobile()" aria-label="Abrir menu">
           <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -170,52 +167,52 @@
           </div>
         </div>
       </header>
+    }
 
-      <div class="conteudo">
-        <router-outlet />
-      </div>
+    <div class="conteudo">
+      <router-outlet />
     </div>
   </div>
+</div>
 
-  @if (modalSenhaAberto()) {
-    <div class="modal-backdrop" (click)="fecharModalSenha()">
-      <div class="modal-card" (click)="$event.stopPropagation()">
-        <div class="modal-topo">
-          <h3>Trocar senha</h3>
-          <button type="button" class="btn-fechar" (click)="fecharModalSenha()" aria-label="Fechar">×</button>
-        </div>
-
-        @if (erroSenha()) {
-          <div class="alerta-erro">{{ erroSenha() }}</div>
-        }
-        @if (sucessoSenha()) {
-          <div class="alerta-sucesso">{{ sucessoSenha() }}</div>
-        }
-
-        <form (ngSubmit)="salvarNovaSenha()" class="modal-form">
-          <label>
-            <span>Senha atual</span>
-            <input type="password" name="senhaAtual" [(ngModel)]="senhaAtual" placeholder="Digite sua senha atual" required />
-          </label>
-
-          <label>
-            <span>Nova senha</span>
-            <input type="password" name="novaSenha" [(ngModel)]="novaSenha" placeholder="Mínimo 6 caracteres" required />
-          </label>
-
-          <label>
-            <span>Confirmar nova senha</span>
-            <input type="password" name="confirmarSenha" [(ngModel)]="confirmarSenha" placeholder="Repita a nova senha" required />
-          </label>
-
-          <div class="modal-acoes">
-            <button type="button" class="btn-secundario" (click)="fecharModalSenha()">Cancelar</button>
-            <button type="submit" class="btn-primario">Salvar senha</button>
-          </div>
-        </form>
+@if (modalSenhaAberto()) {
+  <div class="modal-backdrop" (click)="fecharModalSenha()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-topo">
+        <h3>Trocar senha</h3>
+        <button type="button" class="btn-fechar" (click)="fecharModalSenha()" aria-label="Fechar">×</button>
       </div>
+
+      @if (erroSenha()) {
+        <div class="alerta-erro">{{ erroSenha() }}</div>
+      }
+      @if (sucessoSenha()) {
+        <div class="alerta-sucesso">{{ sucessoSenha() }}</div>
+      }
+
+      <form (ngSubmit)="salvarNovaSenha()" class="modal-form">
+        <label>
+          <span>Senha atual</span>
+          <input type="password" name="senhaAtual" [(ngModel)]="senhaAtual" placeholder="Digite sua senha atual" required />
+        </label>
+
+        <label>
+          <span>Nova senha</span>
+          <input type="password" name="novaSenha" [(ngModel)]="novaSenha" placeholder="Mínimo 6 caracteres" required />
+        </label>
+
+        <label>
+          <span>Confirmar nova senha</span>
+          <input type="password" name="confirmarSenha" [(ngModel)]="confirmarSenha" placeholder="Repita a nova senha" required />
+        </label>
+
+        <div class="modal-acoes">
+          <button type="button" class="btn-secundario" (click)="fecharModalSenha()">Cancelar</button>
+          <button type="submit" class="btn-primario" [disabled]="salvandoSenha()">
+            {{ salvandoSenha() ? 'Salvando...' : 'Salvar senha' }}
+          </button>
+        </div>
+      </form>
     </div>
-  }
-} @else {
-  <router-outlet />
+  </div>
 }
