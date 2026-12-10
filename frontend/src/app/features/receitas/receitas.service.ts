@@ -1,3 +1,4 @@
+import { environment } from '../../../environments/environment';
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -26,7 +27,7 @@ export interface CriarReceitaRequest {
 @Injectable({ providedIn: 'root' })
 export class ReceitasService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:8080/api/v1/receitas';
+  private readonly apiUrl = `${environment.apiUrl}/receitas`;
 
   listar(): Observable<Receita[]> {
     return this.http.get<Receita[]>(this.apiUrl);

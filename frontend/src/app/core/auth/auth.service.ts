@@ -1,3 +1,4 @@
+import { environment } from '../../../environments/environment';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
@@ -16,7 +17,7 @@ const STORAGE_KEY = 'financas_auth';
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
-  private readonly apiUrl = 'http://localhost:8080/api/v1/auth';
+  private readonly apiUrl = `${environment.apiUrl}/auth`;
 
   private readonly _sessao = signal<AuthResponse | null>(this.carregarSessao());
 
