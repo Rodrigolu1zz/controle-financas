@@ -1,34 +1,54 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
-import { CurrencyPipe } from '@angular/common';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild, inject, signal } from '@angular/core';
+import { CurrencyPipe, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { Chart, registerables } from 'chart.js';
+import { AuthService } from '../../core/auth/auth.service';
 import { ContasService } from '../contas/contas.service';
-import { Conta, TipoConta } from '../contas/conta.model';
+import { TipoConta } from '../contas/conta.model';
+import { DashboardResumo, DashboardService } from './dashboard.service';
+
+Chart.register(...registerables);
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CurrencyPipe, FormsModule],
+  imports: [CurrencyPipe, DatePipe, FormsModule, RouterLink],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.css'
 })
-export class DashboardComponent implements OnInit {
+export class DashboardComponent implements OnInit, OnDestroy {
+  private readonly dashboardService = inject(DashboardService);
   private readonly contasService = inject(ContasService);
+  readonly auth = inject(AuthService);
 
-  saldoGeral = signal(0);
-  contas = signal<Conta[]>([]);
+  @ViewChild('canvasSaldo') canvasSaldo?: ElementRef<HTMLCanvasElement>;
+  @ViewChild('canvasCategorias') canvasCategorias?: ElementRef<HTMLCanvasElement>;
+
+  private chartSaldo?: Chart;
+  private chartCategorias?: Chart;
+
+  resumo = signal<DashboardResumo | null>(null);
+  meses = signal(6);
   carregando = signal(true);
   erro = signal<string | null>(null);
   mostrarFormulario = signal(false);
 
-  // Campos do formulário rápido de nova conta
+  // Nova conta
   novoNome = '';
   novoTipo: TipoConta = 'CORRENTE';
   novoSaldoInicial = 0;
   incluirNoSaldoGeral = true;
-
   readonly tiposConta: TipoConta[] = ['CORRENTE', 'POUPANCA', 'CARTEIRA', 'INVESTIMENTO', 'OUTRA'];
 
+  readonly coresCategorias = ['#102A43', '#2563EB', '#3B82F6', '#60A5FA', '#93C5FD', '#CBD5E1'];
+
   ngOnInit(): void {
+    this.carregarDados();
+  }
+
+  alterarPeriodo(qtd: number): void {
+    this.meses.set(qtd);
     this.carregarDados();
   }
 
@@ -36,14 +56,14 @@ export class DashboardComponent implements OnInit {
     this.carregando.set(true);
     this.erro.set(null);
 
-    this.contasService.listarComSaldos().subscribe({
-      next: (resumo) => {
-        this.saldoGeral.set(resumo.saldoGeral);
-        this.contas.set(resumo.contas);
+    this.dashboardService.obterResumo(this.meses()).subscribe({
+      next: (dados) => {
+        this.resumo.set(dados);
         this.carregando.set(false);
+        setTimeout(() => this.renderizarGraficos(dados), 0);
       },
       error: () => {
-        this.erro.set('Não foi possível conectar à API em http://localhost:8080.');
+        this.erro.set('Não foi possível carregar o resumo financeiro.');
         this.carregando.set(false);
       }
     });
@@ -51,7 +71,6 @@ export class DashboardComponent implements OnInit {
 
   criarConta(): void {
     if (!this.novoNome.trim()) return;
-
     this.contasService.criar({
       nome: this.novoNome.trim(),
       tipo: this.novoTipo,
@@ -66,5 +85,73 @@ export class DashboardComponent implements OnInit {
       },
       error: () => this.erro.set('Erro ao criar conta.')
     });
+  }
+
+  private renderizarGraficos(dados: DashboardResumo): void {
+    this.chartSaldo?.destroy();
+    this.chartCategorias?.destroy();
+
+    if (this.canvasSaldo) {
+      const ctx = this.canvasSaldo.nativeElement.getContext('2d');
+      if (ctx) {
+        const grad = ctx.createLinearGradient(0, 0, 0, 220);
+        grad.addColorStop(0, 'rgba(37, 99, 235, 0.25)');
+        grad.addColorStop(1, 'rgba(37, 99, 235, 0.0)');
+
+        this.chartSaldo = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: dados.evolucaoMensal.map(p => p.label),
+            datasets: [{
+              label: 'Saldo',
+              data: dados.evolucaoMensal.map(p => p.saldo),
+              borderColor: '#2563EB',
+              backgroundColor: grad,
+              fill: true,
+              tension: 0.35,
+              pointRadius: 4,
+              pointBackgroundColor: '#2563EB'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { grid: { display: false } },
+              y: { grid: { color: 'rgba(148, 163, 184, 0.15)' } }
+            }
+          }
+        });
+      }
+    }
+
+    if (this.canvasCategorias && dados.gastosPorCategoria.length > 0) {
+      const ctx = this.canvasCategorias.nativeElement.getContext('2d');
+      if (ctx) {
+        this.chartCategorias = new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels: dados.gastosPorCategoria.map(c => c.categoria),
+            datasets: [{
+              data: dados.gastosPorCategoria.map(c => c.total),
+              backgroundColor: dados.gastosPorCategoria.map((_, i) => this.coresCategorias[i % this.coresCategorias.length]),
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '68%',
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.chartSaldo?.destroy();
+    this.chartCategorias?.destroy();
   }
 }

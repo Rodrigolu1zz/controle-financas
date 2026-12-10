@@ -1,0 +1,180 @@
+<main class="container">
+  <header class="topo">
+    <div>
+      <h1>Cartões de Crédito</h1>
+      <p class="subtitulo">Gerencie limites, compras parceladas e pagamento de faturas</p>
+    </div>
+    <button class="btn-primario" (click)="mostrarFormCartao.set(!mostrarFormCartao())">
+      {{ mostrarFormCartao() ? 'Cancelar' : '+ Novo Cartão' }}
+    </button>
+  </header>
+
+  @if (erro()) {
+    <div class="alerta-erro">{{ erro() }}</div>
+  }
+
+  @if (mostrarFormCartao()) {
+    <form class="card-form" (ngSubmit)="criarCartao()">
+      <h3>Cadastrar cartão de crédito</h3>
+      <div class="form-grid">
+        <input type="text" [(ngModel)]="nomeCartao" name="nomeCartao" placeholder="Nome (ex: Nubank)" required />
+        <input type="number" step="0.01" min="1" [(ngModel)]="limiteTotal" name="limiteTotal" placeholder="Limite total (R$)" required />
+        <input type="number" min="1" max="31" [(ngModel)]="diaFechamento" name="diaFechamento" placeholder="Dia fechamento" required />
+        <input type="number" min="1" max="31" [(ngModel)]="diaVencimento" name="diaVencimento" placeholder="Dia vencimento" required />
+      </div>
+      <button type="submit" class="btn-primario">Salvar cartão</button>
+    </form>
+  }
+
+  <section class="grid-cartoes">
+    @for (c of cartoes(); track c.id) {
+      <article
+        class="card-credito"
+        [class.selecionado]="cartaoSelecionado()?.id === c.id"
+        (click)="selecionarCartao(c)"
+      >
+        <div class="card-credito-topo">
+          <strong>{{ c.nome }}</strong>
+          <small>Fecha dia {{ c.diaFechamento }} · Vence dia {{ c.diaVencimento }}</small>
+        </div>
+
+        <div class="limite-destaque">
+          <span>Limite disponível</span>
+          <strong>{{ c.limiteDisponivel | currency:'BRL':'symbol':'1.2-2' }}</strong>
+        </div>
+
+        <div class="barra-limite-bg">
+          <div class="barra-limite-fill" [style.width.%]="percentualUso(c)"></div>
+        </div>
+
+        <div class="limite-rodape">
+          <small>Usado: {{ c.limiteUsado | currency:'BRL':'symbol':'1.2-2' }}</small>
+          <small>Total: {{ c.limiteTotal | currency:'BRL':'symbol':'1.2-2' }}</small>
+        </div>
+      </article>
+    } @empty {
+      <p class="vazio">Nenhum cartão cadastrado ainda.</p>
+    }
+  </section>
+
+  @if (cartaoSelecionado(); as cartao) {
+    <section class="painel-faturas">
+      <div class="painel-topo">
+        <h2>Faturas — {{ cartao.nome }}</h2>
+        <button class="btn-primario" (click)="mostrarFormCompra.set(!mostrarFormCompra())">
+          {{ mostrarFormCompra() ? 'Cancelar' : '+ Lançar Compra' }}
+        </button>
+      </div>
+
+      @if (mostrarFormCompra()) {
+        <form class="card-form" (ngSubmit)="lancarCompra()">
+          <h3>Nova compra em {{ cartao.nome }}</h3>
+          <div class="form-grid">
+            <input type="text" [(ngModel)]="descCompra" name="descCompra" placeholder="Descrição (ex: Fone)" required />
+            <input type="text" [(ngModel)]="catCompra" name="catCompra" placeholder="Categoria (ex: Eletrônicos)" required />
+            <input type="number" step="0.01" min="0.01" [(ngModel)]="valorCompra" name="valorCompra" placeholder="Valor total (R$)" required />
+            <input type="number" min="1" max="48" [(ngModel)]="parcelasCompra" name="parcelasCompra" placeholder="Parcelas (1 a 48)" required />
+            <input type="date" [(ngModel)]="dataCompra" name="dataCompra" />
+          </div>
+          <button type="submit" class="btn-primario">Registrar compra</button>
+        </form>
+      }
+
+      <div class="abas-faturas">
+        @for (f of faturas(); track f.id) {
+          <button
+            class="aba-fatura"
+            [class.ativa]="faturaDetalhe()?.id === f.id"
+            (click)="selecionarFatura(f.id)"
+          >
+            {{ formatarMesAno(f) }}
+            <span class="dot" [class]="f.status.toLowerCase()"></span>
+          </button>
+        } @empty {
+          <p class="vazio">Nenhuma fatura gerada para este cartão ainda. Lance uma compra para começar.</p>
+        }
+      </div>
+
+      @if (faturaDetalhe(); as fatura) {
+        <div class="card-fatura-detalhe">
+          <div class="fatura-header">
+            <div>
+              <h3>Fatura {{ formatarMesAno(fatura) }}</h3>
+              <small class="meta">
+                Fecha em {{ fatura.dataFechamento | date:'dd/MM/yyyy' }} ·
+                Vence em {{ fatura.dataVencimento | date:'dd/MM/yyyy' }}
+              </small>
+            </div>
+            <span class="status" [class]="fatura.status.toLowerCase()">{{ fatura.status }}</span>
+          </div>
+
+          <div class="fatura-numeros">
+            <div>
+              <small>Total da fatura</small>
+              <strong>{{ fatura.valorTotal | currency:'BRL':'symbol':'1.2-2' }}</strong>
+            </div>
+            <div>
+              <small>Já pago</small>
+              <strong class="verde">{{ fatura.valorPago | currency:'BRL':'symbol':'1.2-2' }}</strong>
+            </div>
+            <div>
+              <small>Restante</small>
+              <strong class="vermelho">{{ fatura.valorRestante | currency:'BRL':'symbol':'1.2-2' }}</strong>
+            </div>
+            @if (fatura.valorRestante > 0) {
+              <button class="btn-primario" (click)="erroModal.set(null); abrirModalPagamento.set(true)">
+                Pagar Fatura
+              </button>
+            }
+          </div>
+
+          <div class="barra-prog-bg">
+            <div class="barra-prog-fill" [style.width.%]="percentualFatura(fatura)"></div>
+          </div>
+
+          <h4 class="subsecao">Compras nesta fatura</h4>
+          <ul class="lista-itens">
+            @for (item of fatura.itens; track item.id) {
+              <li>
+                <div>
+                  <strong>{{ item.descricao }}</strong>
+                  <small class="meta">{{ item.categoria }}</small>
+                </div>
+                <strong class="valor-item">{{ item.valor | currency:'BRL':'symbol':'1.2-2' }}</strong>
+              </li>
+            } @empty {
+              <li class="vazio">Nenhum item lançado.</li>
+            }
+          </ul>
+
+          @if (fatura.pagamentos.length > 0) {
+            <h4 class="subsecao">Pagamentos realizados</h4>
+            <ul class="lista-itens">
+              @for (p of fatura.pagamentos; track p.id) {
+                <li>
+                  <div>
+                    <strong>{{ p.descricao || 'Pagamento de fatura' }}</strong>
+                    <small class="meta">{{ p.data | date:'dd/MM/yyyy' }}</small>
+                  </div>
+                  <strong class="verde">- {{ p.valor | currency:'BRL':'symbol':'1.2-2' }}</strong>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      }
+    </section>
+  }
+
+  @if (abrirModalPagamento() && faturaDetalhe(); as fat) {
+    <app-modal-liquidacao
+      titulo="Pagar Fatura"
+      [descricaoItem]="'Fatura ' + formatarMesAno(fat)"
+      [valorRestante]="fat.valorRestante"
+      [contas]="contas()"
+      [erro]="erroModal()"
+      (confirmar)="confirmarPagamentoFatura($event)"
+      (fechar)="abrirModalPagamento.set(false)"
+    />
+  }
+</main>

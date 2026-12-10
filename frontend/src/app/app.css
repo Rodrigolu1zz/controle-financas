@@ -1,11 +1,206 @@
-.navbar { background: #111827; color: #ffffff; padding: 0 20px; font-family: system-ui, -apple-system, sans-serif; }
-.nav-conteudo { max-width: 920px; margin: 0 auto; height: 58px; display: flex; align-items: center; justify-content: space-between; }
-.marca { font-weight: 700; font-size: 1.1rem; letter-spacing: 0.3px; }
-.nav-links { display: flex; gap: 8px; }
-.nav-links a { color: #d1d5db; text-decoration: none; padding: 8px 14px; border-radius: 8px; font-size: 0.92rem; font-weight: 500; }
-.nav-links a:hover { background: #1f2937; color: #ffffff; }
-.nav-links a.ativo { background: #1d4ed8; color: #ffffff; }
-.nav-usuario { display: flex; align-items: center; gap: 12px; }
-.usuario-nome { font-size: 0.88rem; color: #d1d5db; }
-.btn-sair { background: #374151; color: #ffffff; border: none; padding: 6px 12px; border-radius: 6px; font-size: 0.84rem; cursor: pointer; }
-.btn-sair:hover { background: #4b5563; }
+.shell {
+  display: flex;
+  min-height: 100vh;
+  background: var(--bg);
+}
+
+.sidebar {
+  width: 240px;
+  flex-shrink: 0;
+  background: var(--sidebar-bg);
+  color: var(--sidebar-text-inactive);
+  display: flex;
+  flex-direction: column;
+  padding: 24px 16px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.sidebar-marca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px 28px;
+}
+
+.logo-icone {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--grad-primary);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.logo-texto {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  letter-spacing: -0.3px;
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.sidebar-nav a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  color: var(--sidebar-text-inactive);
+  text-decoration: none;
+  font-size: 0.94rem;
+  font-weight: 500;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.sidebar-nav a:hover {
+  background: var(--sidebar-hover);
+  color: #FFFFFF;
+}
+
+.sidebar-nav a.ativo {
+  background: var(--sidebar-active);
+  color: var(--sidebar-text-active);
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+}
+
+.sidebar-rodape {
+  border-top: 1px solid rgba(203, 213, 225, 0.15);
+  padding-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.usuario-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--brand-primary);
+  color: #FFFFFF;
+  font-size: 0.85rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.usuario-info {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.usuario-info strong {
+  color: #FFFFFF;
+  font-size: 0.88rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.btn-sair {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--sidebar-text-inactive);
+  font-size: 0.78rem;
+  text-align: left;
+  cursor: pointer;
+  margin-top: 2px;
+}
+
+.btn-sair:hover {
+  color: #FFFFFF;
+  text-decoration: underline;
+}
+
+.tema-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 4px;
+  border-radius: 10px;
+  gap: 4px;
+}
+
+.tema-toggle button {
+  background: transparent;
+  border: none;
+  padding: 6px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  opacity: 0.65;
+}
+
+.tema-toggle button.ativo {
+  background: var(--sidebar-hover);
+  opacity: 1;
+}
+
+.area-principal {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  display: flex;
+  justify-content: flex-end;
+  padding: 18px 28px 0;
+}
+
+.pilula-saldo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 8px 18px 8px 10px;
+  box-shadow: var(--shadow-card);
+}
+
+.pilula-icone {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--brand-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+}
+
+.pilula-saldo small {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+.pilula-saldo strong {
+  font-size: 0.98rem;
+  color: var(--text-primary);
+}
+
+.conteudo {
+  flex: 1;
+}

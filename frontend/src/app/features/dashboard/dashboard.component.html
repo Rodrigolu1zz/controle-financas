@@ -1,8 +1,8 @@
 <main class="container">
   <header class="topo">
     <div>
-      <h1>Controle de Finanças</h1>
-      <p class="subtitulo">Visão geral do seu saldo e contas ativas</p>
+      <h1>Olá, {{ auth.sessao()?.nome?.split(' ')?.[0] || 'Bem-vindo' }}!</h1>
+      <p class="subtitulo">Aqui está o resumo da sua vida financeira</p>
     </div>
     <button class="btn-primario" (click)="mostrarFormulario.set(!mostrarFormulario())">
       {{ mostrarFormulario() ? 'Cancelar' : '+ Nova Conta' }}
@@ -12,13 +12,6 @@
   @if (erro()) {
     <div class="alerta-erro">{{ erro() }}</div>
   }
-
-  <section class="card-saldo-geral">
-    <span class="label">Saldo Geral</span>
-    <strong class="valor-grande">
-      {{ saldoGeral() | currency:'BRL':'symbol':'1.2-2' }}
-    </strong>
-  </section>
 
   @if (mostrarFormulario()) {
     <form class="card-form" (ngSubmit)="criarConta()">
@@ -40,30 +33,120 @@
     </form>
   }
 
-  <section class="secao-contas">
-    <h2>Minhas Contas</h2>
+  @if (resumo(); as r) {
+    <section class="grid-kpis">
+      <article class="kpi-card">
+        <span class="kpi-icone entrada">↓</span>
+        <div>
+          <small>Entradas do mês</small>
+          <strong class="verde">{{ r.entradasMes | currency:'BRL':'symbol':'1.2-2' }}</strong>
+        </div>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-icone saida">↑</span>
+        <div>
+          <small>Saídas do mês</small>
+          <strong class="vermelho">{{ r.saidasMes | currency:'BRL':'symbol':'1.2-2' }}</strong>
+        </div>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-icone resultado">≡</span>
+        <div>
+          <small>Resultado do mês</small>
+          <strong [class.verde]="r.resultadoMes >= 0" [class.vermelho]="r.resultadoMes < 0">
+            {{ r.resultadoMes | currency:'BRL':'symbol':'1.2-2' }}
+          </strong>
+        </div>
+      </article>
+    </section>
 
-    @if (carregando()) {
-      <p>Carregando contas...</p>
-    } @else {
-      <div class="grid-contas">
-        @for (conta of contas(); track conta.id) {
-          <article class="card-conta">
-            <div class="card-conta-topo">
-              <strong>{{ conta.nome }}</strong>
-              <span class="badge">{{ conta.tipo }}</span>
+    <section class="grid-graficos">
+      <article class="card-painel">
+        <div class="painel-header">
+          <h3>Seu saldo ao longo dos meses</h3>
+          <div class="periodo-btns">
+            <button type="button" [class.ativo]="meses() === 6" (click)="alterarPeriodo(6)">6M</button>
+            <button type="button" [class.ativo]="meses() === 12" (click)="alterarPeriodo(12)">12M</button>
+          </div>
+        </div>
+        <div class="canvas-box">
+          <canvas #canvasSaldo></canvas>
+        </div>
+      </article>
+
+      <article class="card-painel">
+        <div class="painel-header">
+          <h3>Categorias do mês</h3>
+          <a routerLink="/despesas" class="link-ver">Ver despesas →</a>
+        </div>
+        @if (r.gastosPorCategoria.length > 0) {
+          <div class="categorias-layout">
+            <div class="donut-box">
+              <canvas #canvasCategorias></canvas>
             </div>
-            <p class="saldo-conta">
-              {{ conta.saldoAtual | currency:'BRL':'symbol':'1.2-2' }}
-            </p>
-            @if (!conta.incluirNoSaldoGeral) {
-              <small class="nota-fora">Fora do saldo geral</small>
-            }
-          </article>
-        } @empty {
-          <p>Nenhuma conta cadastrada ainda.</p>
+            <ul class="legenda-cats">
+              @for (c of r.gastosPorCategoria; track c.categoria; let i = $index) {
+                <li>
+                  <span class="bolinha" [style.background]="coresCategorias[i % coresCategorias.length]"></span>
+                  <span class="cat-nome">{{ c.categoria }}</span>
+                  <strong>{{ c.percentual }}%</strong>
+                </li>
+              }
+            </ul>
+          </div>
+        } @else {
+          <p class="vazio">Sem despesas cadastradas neste mês ainda.</p>
         }
-      </div>
-    }
-  </section>
+      </article>
+    </section>
+
+    <section class="grid-inferior">
+      <article class="card-painel">
+        <div class="painel-header">
+          <h3>Últimas movimentações</h3>
+          <a routerLink="/extrato" class="link-ver">Ver todas →</a>
+        </div>
+        <ul class="lista-movs">
+          @for (m of r.ultimasMovimentacoes; track m.id) {
+            <li>
+              <div class="mov-esq">
+                <span class="mov-icone" [class.entrada]="m.tipo === 'ENTRADA'" [class.saida]="m.tipo === 'SAIDA'">
+                  {{ m.tipo === 'ENTRADA' ? '↓' : '↑' }}
+                </span>
+                <div>
+                  <strong>{{ m.descricao }}</strong>
+                  <small>{{ m.data | date:'dd/MM' }} · {{ m.contaNome }}</small>
+                </div>
+              </div>
+              <strong [class.verde]="m.tipo === 'ENTRADA'" [class.vermelho]="m.tipo === 'SAIDA'">
+                {{ m.tipo === 'ENTRADA' ? '+' : '-' }} {{ m.valor | currency:'BRL':'symbol':'1.2-2' }}
+              </strong>
+            </li>
+          } @empty {
+            <li class="vazio">Nenhuma movimentação ainda.</li>
+          }
+        </ul>
+      </article>
+
+      <article class="card-painel">
+        <div class="painel-header">
+          <h3>Minhas Contas</h3>
+          <strong class="saldo-inline">{{ r.saldoGeral | currency:'BRL':'symbol':'1.2-2' }}</strong>
+        </div>
+        <ul class="lista-contas">
+          @for (c of r.contas; track c.id) {
+            <li>
+              <div>
+                <strong>{{ c.nome }}</strong>
+                <small>{{ c.tipo }}</small>
+              </div>
+              <strong>{{ c.saldoAtual | currency:'BRL':'symbol':'1.2-2' }}</strong>
+            </li>
+          } @empty {
+            <li class="vazio">Nenhuma conta cadastrada.</li>
+          }
+        </ul>
+      </article>
+    </section>
+  }
 </main>

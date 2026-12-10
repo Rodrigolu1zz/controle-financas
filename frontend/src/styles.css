@@ -1,1 +1,73 @@
 /* You can add global styles to this file, and also import other style files */
+:root {
+  /* Institucionais */
+  --navy: #102A43;
+  --brand-primary: #2563EB;
+  --brand-secondary: #3B82F6;
+  --brand-soft: #DBEAFE;
+
+  /* Interface (Modo Claro) */
+  --bg: #F8FAFC;
+  --surface: #FFFFFF;
+  --surface-blue: #F1F5F9;
+  --border: #E2E8F0;
+  --text-primary: #0F172A;
+  --text-secondary: #64748B;
+  --text-muted: #94A3B8;
+  --disabled: #CBD5E1;
+
+  /* Financeiras (semânticas) */
+  --income: #16A34A;
+  --income-soft: #DCFCE7;
+  --expense: #DC2626;
+  --expense-soft: #FEE2E2;
+  --transfer: #2563EB;
+  --transfer-soft: #DBEAFE;
+  --warning: #D97706;
+  --warning-soft: #FEF3C7;
+
+  /* Sidebar */
+  --sidebar-bg: #102A43;
+  --sidebar-active: #2563EB;
+  --sidebar-hover: #1E3A5F;
+  --sidebar-text-active: #FFFFFF;
+  --sidebar-text-inactive: #CBD5E1;
+
+  /* Gradientes */
+  --grad-primary: linear-gradient(135deg, #1D4ED8 0%, #3B82F6 100%);
+  --grad-institutional: linear-gradient(135deg, #102A43 0%, #1E40AF 100%);
+  --grad-highlight: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);
+
+  --shadow-card: 0 4px 20px rgba(15, 23, 42, 0.05);
+}
+
+[data-theme="dark"] {
+  --bg: #0B1220;
+  --surface: #111C2F;
+  --surface-blue: #182742;
+  --border: #1E3354;
+  --text-primary: #F1F5F9;
+  --text-secondary: #94A3B8;
+  --text-muted: #64748B;
+  --disabled: #334155;
+  --brand-soft: #1E3A5F;
+  --income-soft: rgba(22, 163, 74, 0.16);
+  --expense-soft: rgba(220, 38, 38, 0.16);
+  --transfer-soft: rgba(37, 99, 235, 0.2);
+  --warning-soft: rgba(217, 119, 6, 0.18);
+  --sidebar-bg: #091526;
+  --shadow-card: 0 6px 24px rgba(0, 0, 0, 0.35);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--text-primary);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
