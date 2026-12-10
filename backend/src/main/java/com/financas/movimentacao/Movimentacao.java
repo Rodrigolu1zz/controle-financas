@@ -82,6 +82,12 @@ public class Movimentacao {
         return mov;
     }
 
+    public static Movimentacao deFatura(UUID contaId, BigDecimal valor, LocalDate data, String descricao, UUID faturaId) {
+        Movimentacao mov = new Movimentacao(contaId, TipoMovimentacao.SAIDA, valor, data, descricao);
+        mov.faturaId = faturaId;
+        return mov;
+    }
+
     public String getOrigem() {
         if (transferenciaId != null) return "TRANSFERENCIA";
         if (despesaId != null) return "DESPESA";

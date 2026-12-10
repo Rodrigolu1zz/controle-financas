@@ -75,6 +75,15 @@ public class Despesa {
     public void cancelar() {
         this.status = StatusLancamento.CANCELADA;
     }
+    public static Despesa deCartao(
+            UUID usuarioId, UUID faturaId, String descricao, String categoria,
+            BigDecimal valorParcela, LocalDate dataVencimento, short parcelaAtual, short totalParcelas) {
+        Despesa d = new Despesa(usuarioId, descricao, categoria, valorParcela, dataVencimento);
+        d.faturaId = faturaId;
+        d.parcelaAtual = parcelaAtual;
+        d.totalParcelas = totalParcelas;
+        return d;
+    }
 
     public UUID getId() { return id; }
     public UUID getUsuarioId() { return usuarioId; }

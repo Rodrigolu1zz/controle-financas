@@ -24,4 +24,12 @@ public interface MovimentacaoRepository extends JpaRepository<Movimentacao, UUID
 
     @Query("SELECT COALESCE(SUM(m.valor), 0) FROM Movimentacao m WHERE m.receitaId = :receitaId")
     BigDecimal somarValorPorReceita(@Param("receitaId") UUID receitaId);
+
+    List<Movimentacao> findByFaturaIdOrderByDataDescCriadoEmDesc(UUID faturaId);
+
+    @Query("SELECT COALESCE(SUM(m.valor), 0) FROM Movimentacao m WHERE m.faturaId = :faturaId")
+    BigDecimal somarValorPorFatura(@Param("faturaId") UUID faturaId);
+
+    @Query("SELECT COALESCE(SUM(m.valor), 0) FROM Movimentacao m WHERE m.faturaId IN :faturaIds")
+    BigDecimal somarValorPorFaturas(@Param("faturaIds") Collection<UUID> faturaIds);
 }
