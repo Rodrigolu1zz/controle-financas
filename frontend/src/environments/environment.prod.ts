@@ -1,4 +1,4 @@
 export const environment = {
   production: true,
-  apiUrl: 'https://SEU-BACKEND.onrender.com/api/v1'
+  apiUrl: 'https://fineasy-api.onrender.com/api/v1'
 };
