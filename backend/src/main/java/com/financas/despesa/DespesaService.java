@@ -36,7 +36,7 @@ public class DespesaService {
 
     @Transactional(readOnly = true)
     public List<DespesaResponse> listar(UUID usuarioId) {
-        return despesaRepository.findByUsuarioIdOrderByDataVencimentoDescCriadoEmDesc(usuarioId).stream()
+        return despesaRepository.findByUsuarioIdOrderByDataVencimentoAscCriadoEmAsc(usuarioId).stream()
                 .map(d -> {
                     BigDecimal pago = movimentacaoRepository.somarValorPorDespesa(d.getId());
                     return DespesaResponse.de(d, pago, List.of());

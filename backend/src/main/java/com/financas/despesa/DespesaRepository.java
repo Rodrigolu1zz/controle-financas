@@ -5,13 +5,13 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.math.BigDecimal;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.Collection;
 
 public interface DespesaRepository extends JpaRepository<Despesa, UUID> {
-    List<Despesa> findByUsuarioIdOrderByDataVencimentoDescCriadoEmDesc(UUID usuarioId);
+    List<Despesa> findByUsuarioIdOrderByDataVencimentoAscCriadoEmAsc(UUID usuarioId);
     Optional<Despesa> findByIdAndUsuarioId(UUID id, UUID usuarioId);
     List<Despesa> findByFaturaIdOrderByCriadoEmDesc(UUID faturaId);
 

@@ -1,8 +1,10 @@
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { ContasService } from '../contas/contas.service';
 import { Conta } from '../contas/conta.model';
+import { Categoria, CategoriasService } from '../categorias/categorias.service';
 import { StatusLancamento } from '../despesas/despesas.service';
 import { Receita, ReceitasService } from './receitas.service';
 import { LiquidacaoPayload, ModalLiquidacaoComponent } from '../../shared/components/modal-liquidacao/modal-liquidacao.component';
@@ -10,16 +12,18 @@ import { LiquidacaoPayload, ModalLiquidacaoComponent } from '../../shared/compon
 @Component({
   selector: 'app-receitas',
   standalone: true,
-  imports: [CurrencyPipe, DatePipe, FormsModule, ModalLiquidacaoComponent],
+  imports: [CurrencyPipe, DatePipe, FormsModule, RouterLink, ModalLiquidacaoComponent],
   templateUrl: './receitas.component.html',
   styleUrl: './receitas.component.css'
 })
 export class ReceitasComponent implements OnInit {
   private readonly receitasService = inject(ReceitasService);
   private readonly contasService = inject(ContasService);
+  private readonly categoriasService = inject(CategoriasService);
 
   receitas = signal<Receita[]>([]);
   contas = signal<Conta[]>([]);
+  categorias = signal<Categoria[]>([]);
   filtroStatus = signal<StatusLancamento | 'TODOS'>('TODOS');
   mostrarForm = signal(false);
   erro = signal<string | null>(null);
@@ -45,6 +49,7 @@ export class ReceitasComponent implements OnInit {
 
   carregarTudo(): void {
     this.contasService.listarComSaldos().subscribe({ next: (res) => this.contas.set(res.contas) });
+    this.categoriasService.listar('RECEITA').subscribe({ next: (lista) => this.categorias.set(lista) });
     this.receitasService.listar().subscribe({
       next: (lista) => this.receitas.set(lista),
       error: () => this.erro.set('Erro ao carregar receitas.')

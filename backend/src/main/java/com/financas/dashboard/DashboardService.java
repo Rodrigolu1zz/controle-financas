@@ -113,7 +113,7 @@ public class DashboardService {
         }
 
         // Gastos por categoria (despesas não canceladas do mês atual)
-        List<Despesa> despesasMes = despesaRepository.findByUsuarioIdOrderByDataVencimentoDescCriadoEmDesc(usuarioId).stream()
+        List<Despesa> despesasMes = despesaRepository.findByUsuarioIdOrderByDataVencimentoAscCriadoEmAsc(usuarioId).stream()
                 .filter(d -> d.getStatus() != StatusLancamento.CANCELADA)
                 .filter(d -> YearMonth.from(d.getDataVencimento()).equals(mesAtual))
                 .toList();

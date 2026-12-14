@@ -7,6 +7,6 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface FaturaRepository extends JpaRepository<Fatura, UUID> {
-    List<Fatura> findByCartaoIdOrderByAnoReferenciaDescMesReferenciaDesc(UUID cartaoId);
+    List<Fatura> findByCartaoIdOrderByAnoReferenciaAscMesReferenciaAsc(UUID cartaoId);
     Optional<Fatura> findByCartaoIdAndAnoReferenciaAndMesReferencia(UUID cartaoId, Short ano, Short mes);
 }

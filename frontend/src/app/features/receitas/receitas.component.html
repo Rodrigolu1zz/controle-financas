@@ -26,7 +26,12 @@
 
       <div class="form-grid">
         <input type="text" [(ngModel)]="descricao" name="descricao" placeholder="Descrição (ex: Freelance)" required />
-        <input type="text" [(ngModel)]="categoria" name="categoria" placeholder="Categoria (ex: Trabalho)" required />
+        <select [(ngModel)]="categoria" name="categoria" required>
+          <option value="" disabled>Selecione uma categoria</option>
+          @for (cat of categorias(); track cat.id) {
+            <option [value]="cat.nome">{{ cat.nome }}</option>
+          }
+        </select>
         <input type="number" step="0.01" min="0.01" [(ngModel)]="valorPrevisto" name="valorPrevisto" placeholder="Valor (R$)" required />
         <input type="date" [(ngModel)]="dataPrevista" name="dataPrevista" />
         <select [(ngModel)]="contaIdRecebimentoImediato" name="contaId">
@@ -36,6 +41,13 @@
           }
         </select>
       </div>
+
+      @if (categorias().length === 0) {
+        <p style="margin: 10px 0 0; font-size: 0.86rem; color: var(--text-secondary);">
+          Nenhuma categoria de receita cadastrada ainda.
+          <a routerLink="/categorias" style="color: var(--brand-primary); font-weight: 600;">Cadastrar categorias</a>
+        </p>
+      }
 
       <div class="form-acoes">
         <button type="submit" class="btn-primario">Salvar receita</button>

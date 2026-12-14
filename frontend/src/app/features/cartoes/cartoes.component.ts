@@ -5,13 +5,17 @@ import { ContasService } from '../contas/contas.service';
 import { Conta } from '../contas/conta.model';
 import { Cartao, CartoesService, Fatura } from './cartoes.service';
 import { LiquidacaoPayload, ModalLiquidacaoComponent } from '../../shared/components/modal-liquidacao/modal-liquidacao.component';
+import { RouterLink } from '@angular/router';
+import { Categoria, CategoriasService } from '../categorias/categorias.service';
+
 
 @Component({
   selector: 'app-cartoes',
   standalone: true,
-  imports: [CurrencyPipe, DatePipe, FormsModule, ModalLiquidacaoComponent],
+  imports: [CurrencyPipe, DatePipe, FormsModule, RouterLink, ModalLiquidacaoComponent],
   templateUrl: './cartoes.component.html',
   styleUrl: './cartoes.component.css'
+
 })
 export class CartoesComponent implements OnInit {
   private readonly cartoesService = inject(CartoesService);
@@ -42,12 +46,19 @@ export class CartoesComponent implements OnInit {
   parcelasCompra = 1;
   dataCompra = new Date().toISOString().slice(0, 10);
 
+  //Categoria de compras
+  private readonly categoriasService = inject(CategoriasService);
+  categorias = signal<Categoria[]>([]);
+
+
   ngOnInit(): void {
     this.contasService.listarComSaldos().subscribe({ next: (res) => this.contas.set(res.contas) });
     this.carregarCartoes();
+    this.categoriasService.listar('DESPESA').subscribe({ next: (lista) => this.categorias.set(lista) });
+
   }
 
-  carregarCartoes(manterCartaoId?: string): void {
+  carregarCartoes(manterCartaoId?: string, manterFaturaId?: string): void {
     this.cartoesService.listarCartoes().subscribe({
       next: (lista) => {
         this.cartoes.set(lista);
@@ -56,22 +67,45 @@ export class CartoesComponent implements OnInit {
           : this.cartaoSelecionado()
             ? lista.find(c => c.id === this.cartaoSelecionado()!.id) ?? lista[0] ?? null
             : lista[0] ?? null;
-        if (alvo) this.selecionarCartao(alvo);
+        if (alvo) this.selecionarCartao(alvo, manterFaturaId);
       },
       error: () => this.erro.set('Erro ao carregar cartões.')
     });
   }
 
-  selecionarCartao(cartao: Cartao): void {
+  selecionarCartao(cartao: Cartao, manterFaturaId?: string): void {
     this.cartaoSelecionado.set(cartao);
     this.faturaDetalhe.set(null);
     this.cartoesService.listarFaturas(cartao.id).subscribe({
       next: (lista) => {
         this.faturas.set(lista);
-        if (lista.length > 0) this.selecionarFatura(lista[0].id);
+        if (lista.length > 0) {
+          const faturaAlvo = (manterFaturaId && lista.find(f => f.id === manterFaturaId))
+            || this.escolherFaturaVigente(lista);
+          this.selecionarFatura(faturaAlvo.id);
+        }
       },
       error: () => this.erro.set('Erro ao carregar faturas do cartão.')
     });
+  }
+
+  private escolherFaturaVigente(lista: Fatura[]): Fatura {
+    const hoje = new Date();
+    const anoAtual = hoje.getFullYear();
+    const mesAtual = hoje.getMonth() + 1;
+
+    const vigente = lista.find(
+      f => f.anoReferencia === anoAtual && f.mesReferencia === mesAtual
+    );
+    if (vigente) return vigente;
+
+    const chaveAtual = anoAtual * 100 + mesAtual;
+    const proxima = lista.find(
+      f => (f.anoReferencia * 100 + f.mesReferencia) >= chaveAtual
+    );
+    if (proxima) return proxima;
+
+    return lista[lista.length - 1];
   }
 
   selecionarFatura(faturaId: string): void {
@@ -144,7 +178,7 @@ export class CartoesComponent implements OnInit {
       next: (atualizada) => {
         this.abrirModalPagamento.set(false);
         this.faturaDetalhe.set(atualizada);
-        this.carregarCartoes(cartao.id);
+        this.carregarCartoes(cartao.id, fatura.id);
         this.contasService.listarComSaldos().subscribe({ next: (res) => this.contas.set(res.contas) });
       },
       error: (err) => this.erroModal.set(err.error?.detail || 'Erro ao pagar fatura.')

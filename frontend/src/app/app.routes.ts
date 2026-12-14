@@ -7,6 +7,7 @@ import { TransferenciasComponent } from './features/transferencias/transferencia
 import { DespesasComponent } from './features/despesas/despesas.component';
 import { ReceitasComponent } from './features/receitas/receitas.component';
 import { CartoesComponent } from './features/cartoes/cartoes.component';
+import { CategoriasComponent } from './features/categorias/categorias.component';
 
 export const routes: Routes = [
   { path: 'login', component: AuthComponent },
@@ -16,5 +17,6 @@ export const routes: Routes = [
   { path: 'despesas', component: DespesasComponent, canActivate: [authGuard] },
   { path: 'receitas', component: ReceitasComponent, canActivate: [authGuard] },
   { path: 'cartoes', component: CartoesComponent, canActivate: [authGuard] },
+  { path: 'categorias', component: CategoriasComponent, canActivate: [authGuard] },
   { path: '**', redirectTo: '' }
 ];

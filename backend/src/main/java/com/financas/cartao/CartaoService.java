@@ -107,7 +107,7 @@ public class CartaoService {
         cartaoRepository.findByIdAndUsuarioId(cartaoId, usuarioId)
                 .orElseThrow(() -> new EntityNotFoundException("Cartão não encontrado"));
 
-        return faturaRepository.findByCartaoIdOrderByAnoReferenciaDescMesReferenciaDesc(cartaoId).stream()
+        return faturaRepository.findByCartaoIdOrderByAnoReferenciaAscMesReferenciaAsc(cartaoId).stream()
                 .map(f -> {
                     BigDecimal total =despesaRepository.somarValorPorFatura(f.getId(), StatusLancamento.CANCELADA);
                     BigDecimal pago = movimentacaoRepository.somarValorPorFatura(f.getId());
@@ -168,7 +168,7 @@ public class CartaoService {
     }
 
     private BigDecimal calcularLimiteUsado(UUID cartaoId) {
-        List<UUID> faturaIds = faturaRepository.findByCartaoIdOrderByAnoReferenciaDescMesReferenciaDesc(cartaoId).stream()
+        List<UUID> faturaIds = faturaRepository.findByCartaoIdOrderByAnoReferenciaAscMesReferenciaAsc(cartaoId).stream()
                 .map(Fatura::getId)
                 .toList();
         if (faturaIds.isEmpty()) return BigDecimal.ZERO;

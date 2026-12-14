@@ -111,11 +111,23 @@
 
           <div class="form-grid">
             <input type="text" [(ngModel)]="descCompra" name="descCompra" placeholder="Descrição (ex: Fone)" required />
-            <input type="text" [(ngModel)]="catCompra" name="catCompra" placeholder="Categoria (ex: Eletrônicos)" required />
+            <select [(ngModel)]="catCompra" name="catCompra" required>
+              <option value="" disabled>Selecione uma categoria</option>
+              @for (cat of categorias(); track cat.id) {
+                <option [value]="cat.nome">{{ cat.nome }}</option>
+              }
+            </select>
             <input type="number" step="0.01" min="0.01" [(ngModel)]="valorCompra" name="valorCompra" placeholder="Valor total (R$)" required />
             <input type="number" min="1" max="48" [(ngModel)]="parcelasCompra" name="parcelasCompra" placeholder="Parcelas (1 a 48)" required />
             <input type="date" [(ngModel)]="dataCompra" name="dataCompra" />
           </div>
+
+          @if (categorias().length === 0) {
+            <p style="margin: 10px 0 0; font-size: 0.86rem; color: var(--text-secondary);">
+              Nenhuma categoria de despesa cadastrada ainda.
+              <a routerLink="/categorias" style="color: var(--brand-primary); font-weight: 600;">Cadastrar categorias</a>
+            </p>
+          }
 
           <div class="form-acoes">
             <button type="submit" class="btn-primario">Registrar compra</button>
