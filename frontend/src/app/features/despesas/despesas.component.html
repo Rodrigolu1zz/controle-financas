@@ -84,7 +84,7 @@
           <span class="status" [class]="d.status.toLowerCase()">{{ d.status }}</span>
         </div>
 
-        <div class="barra-bg">
+        <div class="barra-bg" [class.parcial]="d.status === 'PARCIAL'">
           <div class="barra-fill" [style.width.%]="percentualPago(d)"></div>
         </div>
 
