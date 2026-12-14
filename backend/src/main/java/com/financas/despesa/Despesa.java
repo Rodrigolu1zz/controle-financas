@@ -72,9 +72,18 @@ public class Despesa {
         }
     }
 
+    public void marcarComoConcluida() {
+        this.status = StatusLancamento.CONCLUIDA;
+    }
+
+    public void marcarComoParcial() {
+        this.status = StatusLancamento.PARCIAL;
+    }
+
     public void cancelar() {
         this.status = StatusLancamento.CANCELADA;
     }
+
     public static Despesa deCartao(
             UUID usuarioId, UUID faturaId, String descricao, String categoria,
             BigDecimal valorParcela, LocalDate dataVencimento, short parcelaAtual, short totalParcelas) {

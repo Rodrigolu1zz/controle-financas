@@ -38,7 +38,9 @@ public class DespesaService {
     public List<DespesaResponse> listar(UUID usuarioId) {
         return despesaRepository.findByUsuarioIdOrderByDataVencimentoAscCriadoEmAsc(usuarioId).stream()
                 .map(d -> {
-                    BigDecimal pago = movimentacaoRepository.somarValorPorDespesa(d.getId());
+                    BigDecimal pago = (d.getFaturaId() != null && d.getStatus() == StatusLancamento.CONCLUIDA)
+                            ? d.getValorTotal()
+                            : movimentacaoRepository.somarValorPorDespesa(d.getId());
                     return DespesaResponse.de(d, pago, List.of());
                 })
                 .toList();
@@ -116,9 +118,11 @@ public class DespesaService {
                 .findByDespesaIdOrderByDataDescCriadoEmDesc(despesa.getId()).stream()
                 .map(MovimentacaoResponse::de)
                 .toList();
-        BigDecimal valorPago = pagamentos.stream()
-                .map(MovimentacaoResponse::valor)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal valorPago = (despesa.getFaturaId() != null && despesa.getStatus() == StatusLancamento.CONCLUIDA)
+                ? despesa.getValorTotal()
+                : pagamentos.stream()
+                        .map(MovimentacaoResponse::valor)
+                        .reduce(BigDecimal.ZERO, BigDecimal::add);
         return DespesaResponse.de(despesa, valorPago, pagamentos);
     }
 }

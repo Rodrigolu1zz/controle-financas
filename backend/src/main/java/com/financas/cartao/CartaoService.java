@@ -109,7 +109,7 @@ public class CartaoService {
 
         return faturaRepository.findByCartaoIdOrderByAnoReferenciaAscMesReferenciaAsc(cartaoId).stream()
                 .map(f -> {
-                    BigDecimal total =despesaRepository.somarValorPorFatura(f.getId(), StatusLancamento.CANCELADA);
+                    BigDecimal total = despesaRepository.somarValorPorFatura(f.getId(), StatusLancamento.CANCELADA);
                     BigDecimal pago = movimentacaoRepository.somarValorPorFatura(f.getId());
                     return FaturaResponse.de(f, total, pago, List.of(), List.of());
                 })
@@ -151,6 +151,17 @@ public class CartaoService {
                 conta.getId(), req.valor(), req.data(), desc, fatura.getId()));
 
         fatura.atualizarStatusPorPagamento(valorTotal, valorPagoAtual.add(req.valor()));
+
+        List<Despesa> despesasDaFatura = despesaRepository.findByFaturaIdOrderByCriadoEmDesc(faturaId);
+        for (Despesa despesa : despesasDaFatura) {
+            if (despesa.getStatus() == StatusLancamento.CANCELADA) continue;
+            if (fatura.getStatus() == StatusFatura.PAGA) {
+                despesa.marcarComoConcluida();
+            } else if (fatura.getStatus() == StatusFatura.PARCIAL) {
+                despesa.marcarComoParcial();
+            }
+        }
+
         return montarDetalheFatura(fatura);
     }
 
