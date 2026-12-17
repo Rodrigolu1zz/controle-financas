@@ -25,5 +25,10 @@ public record DespesaRequest(
         LocalDate dataVencimento,
 
         // Opcional: se informado, já quita o valor total nesta conta ao criar
-        UUID contaIdPagamentoImediato
+        UUID contaIdPagamentoImediato,
+
+        // Opcional: se true, cria uma recorrência mensal a partir da dataVencimento
+        Boolean recorrente,
+
+        LocalDate dataFimRecorrencia
 ) {}

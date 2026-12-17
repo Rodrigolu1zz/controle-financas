@@ -69,6 +69,8 @@ export class DespesasComponent implements OnInit {
   valorTotal: number | null = null;
   dataVencimento = new Date().toISOString().slice(0, 10);
   contaIdPagamentoImediato = '';
+  recorrente = false;
+  dataFimRecorrencia = '';
 
   despesasFiltradas = computed(() => {
     const filtro = this.filtroStatus();
@@ -132,13 +134,17 @@ export class DespesasComponent implements OnInit {
       categoria: this.categoria.trim(),
       valorTotal: Number(this.valorTotal),
       dataVencimento: this.dataVencimento,
-      contaIdPagamentoImediato: this.contaIdPagamentoImediato || undefined
+      contaIdPagamentoImediato: this.contaIdPagamentoImediato || undefined,
+      recorrente: this.recorrente || undefined,
+      dataFimRecorrencia: this.recorrente && this.dataFimRecorrencia ? this.dataFimRecorrencia : undefined
     }).subscribe({
       next: () => {
         this.descricao = '';
         this.categoria = '';
         this.valorTotal = null;
         this.contaIdPagamentoImediato = '';
+        this.recorrente = false;
+        this.dataFimRecorrencia = '';
         this.mostrarForm.set(false);
         this.carregarTudo();
       },

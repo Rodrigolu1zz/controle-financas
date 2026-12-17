@@ -1,0 +1,196 @@
+<main class="container">
+  <header class="topo">
+    <div>
+      <h1>Recorrentes</h1>
+      <p class="subtitulo">Gerencie contas e receitas fixas geradas automaticamente todo mês</p>
+    </div>
+    <button type="button" class="btn-primario" (click)="alternarForm()">
+      {{ mostrarForm() ? 'Cancelar' : '+ Nova Recorrência' }}
+    </button>
+  </header>
+
+  @if (erro()) {
+    <div class="alerta-erro">{{ erro() }}</div>
+  }
+  @if (sucesso()) {
+    <div class="alerta-sucesso">{{ sucesso() }}</div>
+  }
+
+  @if (mostrarForm()) {
+    <form class="card-form" (ngSubmit)="criar()">
+      <div class="card-form-topo">
+        <span class="icone-titulo" [class.tipo-saida]="tipoForm === 'DESPESA'" [class.tipo-entrada]="tipoForm === 'RECEITA'">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="17 1 21 5 17 9"/>
+            <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+            <polyline points="7 23 3 19 7 15"/>
+            <path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+          </svg>
+        </span>
+        <h3>Cadastrar lançamento recorrente</h3>
+      </div>
+
+      <div class="form-grid">
+        <select [(ngModel)]="tipoForm" name="tipoForm" (change)="aoMudarTipoForm()">
+          <option value="DESPESA">Despesa fixa</option>
+          <option value="RECEITA">Receita fixa</option>
+        </select>
+        <input type="text" [(ngModel)]="descricao" name="descricao" placeholder="Descrição (ex: Aluguel, Salário)" required />
+        <select [(ngModel)]="categoria" name="categoria" required>
+          <option value="" disabled>Selecione uma categoria</option>
+          @for (cat of categoriasDoForm(); track cat.id) {
+            <option [value]="cat.nome">{{ cat.nome }}</option>
+          }
+        </select>
+        <input type="number" step="0.01" min="0.01" [(ngModel)]="valor" name="valor" placeholder="Valor mensal (R$)" required />
+        <input type="number" min="1" max="31" [(ngModel)]="diaVencimento" name="diaVencimento" placeholder="Dia do mês (1-31)" required />
+        <input type="date" [(ngModel)]="dataInicio" name="dataInicio" title="Data de início" required />
+        <input type="date" [(ngModel)]="dataFim" name="dataFim" title="Data final (opcional)" />
+      </div>
+
+      @if (categoriasDoForm().length === 0) {
+        <p style="margin: 10px 0 0; font-size: 0.86rem; color: var(--text-secondary);">
+          Nenhuma categoria de {{ tipoForm === 'DESPESA' ? 'despesa' : 'receita' }} cadastrada ainda.
+          <a routerLink="/categorias" style="color: var(--brand-primary); font-weight: 600;">Cadastrar categorias</a>
+        </p>
+      }
+
+      <div class="form-acoes">
+        <button type="submit" class="btn-primario" [disabled]="salvando()">
+          {{ salvando() ? 'Salvando...' : 'Salvar recorrência' }}
+        </button>
+      </div>
+    </form>
+  }
+
+  <div class="abas">
+    <button type="button" class="aba" [class.ativa]="abaAtiva() === 'DESPESA'" (click)="selecionarAba('DESPESA')">
+      DESPESAS FIXAS ({{ totalDespesas() }})
+    </button>
+    <button type="button" class="aba" [class.ativa]="abaAtiva() === 'RECEITA'" (click)="selecionarAba('RECEITA')">
+      RECEITAS FIXAS ({{ totalReceitas() }})
+    </button>
+  </div>
+
+  @if (carregando()) {
+    <div class="card-vazio"><p>Carregando recorrências...</p></div>
+  } @else {
+    <div class="lista-cards">
+      @for (r of visiveis(); track r.id) {
+        <article class="card-item" [class.pausada]="!r.ativa">
+          <div class="item-topo">
+            <div class="item-identidade">
+              <span class="icone-tipo" [class.tipo-saida]="r.tipo === 'DESPESA'" [class.tipo-entrada]="r.tipo === 'RECEITA'">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="17 1 21 5 17 9"/>
+                  <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+                  <polyline points="7 23 3 19 7 15"/>
+                  <path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+                </svg>
+              </span>
+              <div>
+                <strong class="item-titulo">{{ r.descricao }}</strong>
+                <div class="meta-linha">
+                  <span class="categoria-chip">{{ r.categoria }}</span>
+                  <span class="meta">Todo dia {{ r.diaVencimento }}</span>
+                  <span class="meta">· Início {{ r.dataInicio | date:'dd/MM/yyyy' }}</span>
+                  @if (r.dataFim) {
+                    <span class="meta">· Até {{ r.dataFim | date:'dd/MM/yyyy' }}</span>
+                  }
+                </div>
+              </div>
+            </div>
+            <span class="status" [class.ativa]="r.ativa" [class.inativa]="!r.ativa">
+              {{ r.ativa ? 'ATIVA' : 'PAUSADA' }}
+            </span>
+          </div>
+
+          <div class="item-rodape">
+            <strong class="valor-mensal" [class.saida]="r.tipo === 'DESPESA'" [class.entrada]="r.tipo === 'RECEITA'">
+              {{ r.valor | currency:'BRL':'symbol':'1.2-2' }} <small>/ mês</small>
+            </strong>
+            <div class="acoes">
+              <button type="button" class="btn-editar-global" (click)="abrirEdicao(r)">Editar</button>
+              <button type="button" class="btn-editar-global" (click)="alternarAtiva(r)">
+                {{ r.ativa ? 'Pausar' : 'Reativar' }}
+              </button>
+              <button type="button" class="btn-cancelar" (click)="excluir(r)">Excluir</button>
+            </div>
+          </div>
+        </article>
+      } @empty {
+        <div class="card-vazio">
+          <span class="estado-vazio-icone" [class.tipo-saida]="abaAtiva() === 'DESPESA'" [class.tipo-entrada]="abaAtiva() === 'RECEITA'">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <polyline points="17 1 21 5 17 9"/>
+              <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+              <polyline points="7 23 3 19 7 15"/>
+              <path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+            </svg>
+          </span>
+          <strong>Nenhuma {{ abaAtiva() === 'DESPESA' ? 'despesa' : 'receita' }} fixa cadastrada</strong>
+          <p>Clique em "+ Nova Recorrência" ou marque "Repetir todo mês" ao criar um lançamento.</p>
+        </div>
+      }
+    </div>
+  }
+
+  @if (editando()) {
+    <div class="modal-edicao-backdrop" (click)="fecharEdicao()">
+      <div class="modal-edicao-card" (click)="$event.stopPropagation()">
+        <div class="modal-edicao-topo">
+          <h3>Editar recorrência</h3>
+          <button type="button" class="modal-edicao-fechar" (click)="fecharEdicao()" aria-label="Fechar">×</button>
+        </div>
+
+        @if (erroEdicao()) {
+          <div class="alerta-erro">{{ erroEdicao() }}</div>
+        }
+
+        <form class="modal-edicao-form" (ngSubmit)="salvarEdicao()">
+          <label>
+            <span>Descrição</span>
+            <input type="text" name="editDescricao" [(ngModel)]="editDescricao" required />
+          </label>
+
+          <label>
+            <span>Categoria</span>
+            <select name="editCategoria" [(ngModel)]="editCategoria" required>
+              @for (cat of opcoesCategoriaEdicao(); track cat) {
+                <option [value]="cat">{{ cat }}</option>
+              }
+            </select>
+          </label>
+
+          <div class="modal-edicao-dupla">
+            <label>
+              <span>Valor mensal (R$)</span>
+              <input type="number" step="0.01" min="0.01" name="editValor" [(ngModel)]="editValor" required />
+            </label>
+
+            <label>
+              <span>Dia do mês (1-31)</span>
+              <input type="number" min="1" max="31" name="editDiaVencimento" [(ngModel)]="editDiaVencimento" required />
+            </label>
+          </div>
+
+          <label>
+            <span>Data final (opcional)</span>
+            <input type="date" name="editDataFim" [(ngModel)]="editDataFim" />
+          </label>
+
+          <p class="nota-edicao">
+            Alterações são aplicadas automaticamente aos próximos meses ainda pendentes (meses já pagos não são alterados).
+          </p>
+
+          <div class="modal-edicao-acoes">
+            <button type="button" class="btn-editar-global" (click)="fecharEdicao()">Cancelar</button>
+            <button type="submit" class="btn-primario" [disabled]="salvandoEdicao()">
+              {{ salvandoEdicao() ? 'Salvando...' : 'Salvar alterações' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</main>

@@ -22,6 +22,8 @@ export interface CriarReceitaRequest {
   valorPrevisto: number;
   dataPrevista?: string;
   contaIdRecebimentoImediato?: string;
+  recorrente?: boolean;
+  dataFimRecorrencia?: string;
 }
 
 export interface FiltrosReceita {

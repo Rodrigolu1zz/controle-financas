@@ -25,5 +25,10 @@ public record ReceitaRequest(
         LocalDate dataPrevista,
 
         // Opcional: se informado, já credita o valor total nesta conta ao criar
-        UUID contaIdRecebimentoImediato
+        UUID contaIdRecebimentoImediato,
+
+        // Opcional: se true, cria uma recorrência mensal a partir da dataPrevista
+        Boolean recorrente,
+
+        LocalDate dataFimRecorrencia
 ) {}

@@ -21,6 +21,15 @@ public class Receita {
     @Column(name = "usuario_id", nullable = false)
     private UUID usuarioId;
 
+    @Column(name = "recorrencia_id")
+    private UUID recorrenciaId;
+
+    @Column(name = "competencia_ano")
+    private Short competenciaAno;
+
+    @Column(name = "competencia_mes")
+    private Short competenciaMes;
+
     @Column(nullable = false, length = 200)
     private String descricao;
 
@@ -53,6 +62,12 @@ public class Receita {
         this.criadoEm = OffsetDateTime.now();
     }
 
+    public void vincularRecorrencia(UUID recorrenciaId, short competenciaAno, short competenciaMes) {
+        this.recorrenciaId = recorrenciaId;
+        this.competenciaAno = competenciaAno;
+        this.competenciaMes = competenciaMes;
+    }
+
     public void atualizar(String descricao, String categoria, BigDecimal valorPrevisto, LocalDate dataPrevista) {
         this.descricao = descricao;
         this.categoria = categoria;
@@ -76,8 +91,19 @@ public class Receita {
         this.status = StatusLancamento.CANCELADA;
     }
 
+    public static Receita deRecorrencia(
+            UUID usuarioId, UUID recorrenciaId, String descricao, String categoria,
+            BigDecimal valorPrevisto, LocalDate dataPrevista, short competenciaAno, short competenciaMes) {
+        Receita r = new Receita(usuarioId, descricao, categoria, valorPrevisto, dataPrevista);
+        r.vincularRecorrencia(recorrenciaId, competenciaAno, competenciaMes);
+        return r;
+    }
+
     public UUID getId() { return id; }
     public UUID getUsuarioId() { return usuarioId; }
+    public UUID getRecorrenciaId() { return recorrenciaId; }
+    public Short getCompetenciaAno() { return competenciaAno; }
+    public Short getCompetenciaMes() { return competenciaMes; }
     public String getDescricao() { return descricao; }
     public String getCategoria() { return categoria; }
     public BigDecimal getValorPrevisto() { return valorPrevisto; }

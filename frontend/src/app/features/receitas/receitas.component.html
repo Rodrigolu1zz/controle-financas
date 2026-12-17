@@ -49,6 +49,19 @@
         </p>
       }
 
+      <div class="opcao-recorrente">
+        <label class="check-recorrente">
+          <input type="checkbox" [(ngModel)]="recorrente" name="recorrente" />
+          <span>Repetir todo mês (receita fixa)</span>
+        </label>
+        @if (recorrente) {
+          <label class="data-fim-recorrente">
+            <span>Até (opcional):</span>
+            <input type="date" [(ngModel)]="dataFimRecorrencia" name="dataFimRecorrencia" />
+          </label>
+        }
+      </div>
+
       <div class="form-acoes">
         <button type="submit" class="btn-primario">Salvar receita</button>
       </div>

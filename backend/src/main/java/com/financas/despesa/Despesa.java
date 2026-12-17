@@ -24,6 +24,15 @@ public class Despesa {
     @Column(name = "fatura_id")
     private UUID faturaId;
 
+    @Column(name = "recorrencia_id")
+    private UUID recorrenciaId;
+
+    @Column(name = "competencia_ano")
+    private Short competenciaAno;
+
+    @Column(name = "competencia_mes")
+    private Short competenciaMes;
+
     @Column(nullable = false, length = 200)
     private String descricao;
 
@@ -60,6 +69,12 @@ public class Despesa {
         this.dataVencimento = dataVencimento != null ? dataVencimento : LocalDate.now();
         this.status = StatusLancamento.PENDENTE;
         this.criadoEm = OffsetDateTime.now();
+    }
+
+    public void vincularRecorrencia(UUID recorrenciaId, short competenciaAno, short competenciaMes) {
+        this.recorrenciaId = recorrenciaId;
+        this.competenciaAno = competenciaAno;
+        this.competenciaMes = competenciaMes;
     }
 
     public void atualizar(String descricao, String categoria, BigDecimal valorTotal, LocalDate dataVencimento) {
@@ -103,9 +118,20 @@ public class Despesa {
         return d;
     }
 
+    public static Despesa deRecorrencia(
+            UUID usuarioId, UUID recorrenciaId, String descricao, String categoria,
+            BigDecimal valorTotal, LocalDate dataVencimento, short competenciaAno, short competenciaMes) {
+        Despesa d = new Despesa(usuarioId, descricao, categoria, valorTotal, dataVencimento);
+        d.vincularRecorrencia(recorrenciaId, competenciaAno, competenciaMes);
+        return d;
+    }
+
     public UUID getId() { return id; }
     public UUID getUsuarioId() { return usuarioId; }
     public UUID getFaturaId() { return faturaId; }
+    public UUID getRecorrenciaId() { return recorrenciaId; }
+    public Short getCompetenciaAno() { return competenciaAno; }
+    public Short getCompetenciaMes() { return competenciaMes; }
     public String getDescricao() { return descricao; }
     public String getCategoria() { return categoria; }
     public BigDecimal getValorTotal() { return valorTotal; }

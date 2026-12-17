@@ -7,6 +7,9 @@ import com.financas.movimentacao.MovimentacaoRepository;
 import com.financas.movimentacao.dto.MovimentacaoResponse;
 import com.financas.receita.dto.ReceitaRequest;
 import com.financas.receita.dto.ReceitaResponse;
+import com.financas.recorrencia.Recorrencia;
+import com.financas.recorrencia.RecorrenciaService;
+import com.financas.recorrencia.TipoRecorrencia;
 import com.financas.shared.LiquidacaoRequest;
 import com.financas.shared.RegraDeNegocioException;
 import com.financas.shared.StatusLancamento;
@@ -24,18 +27,23 @@ public class ReceitaService {
     private final ReceitaRepository receitaRepository;
     private final MovimentacaoRepository movimentacaoRepository;
     private final ContaRepository contaRepository;
+    private final RecorrenciaService recorrenciaService;
 
     public ReceitaService(
             ReceitaRepository receitaRepository,
             MovimentacaoRepository movimentacaoRepository,
-            ContaRepository contaRepository) {
+            ContaRepository contaRepository,
+            RecorrenciaService recorrenciaService) {
         this.receitaRepository = receitaRepository;
         this.movimentacaoRepository = movimentacaoRepository;
         this.contaRepository = contaRepository;
+        this.recorrenciaService = recorrenciaService;
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public List<ReceitaResponse> listar(UUID usuarioId, Integer ano, Integer mes, String categoria) {
+        recorrenciaService.gerarOcorrenciasPendentes(usuarioId, TipoRecorrencia.RECEITA, ano, mes);
+
         String catFiltro = (categoria != null && !categoria.isBlank()) ? categoria.trim() : null;
 
         return receitaRepository.findByUsuarioIdOrderByDataPrevistaDescCriadoEmDesc(usuarioId).stream()
@@ -58,12 +66,35 @@ public class ReceitaService {
 
     @Transactional
     public ReceitaResponse criar(UUID usuarioId, ReceitaRequest req) {
-        Receita receita = receitaRepository.save(new Receita(
-                usuarioId, req.descricao().trim(), req.categoria().trim(), req.valorPrevisto(), req.dataPrevista()));
+        Receita receita = new Receita(
+                usuarioId, req.descricao().trim(), req.categoria().trim(), req.valorPrevisto(), req.dataPrevista());
+
+        if (Boolean.TRUE.equals(req.recorrente())) {
+            Recorrencia rec = recorrenciaService.criarSemGerar(
+                    usuarioId,
+                    TipoRecorrencia.RECEITA,
+                    receita.getDescricao(),
+                    receita.getCategoria(),
+                    receita.getValorPrevisto(),
+                    receita.getDataPrevista(),
+                    req.dataFimRecorrencia()
+            );
+            receita.vincularRecorrencia(
+                    rec.getId(),
+                    (short) receita.getDataPrevista().getYear(),
+                    (short) receita.getDataPrevista().getMonthValue()
+            );
+        }
+
+        receita = receitaRepository.save(receita);
+
+        if (Boolean.TRUE.equals(req.recorrente())) {
+            recorrenciaService.gerarOcorrenciasPendentes(usuarioId, TipoRecorrencia.RECEITA, null, null);
+        }
 
         if (req.contaIdRecebimentoImediato() != null) {
             return registrarRecebimento(usuarioId, receita.getId(), new LiquidacaoRequest(
-                    req.contaIdRecebimentoImediato(), req.valorPrevisto(), req.dataPrevista(), receita.getDescricao()));
+                    req.contaIdRecebimentoImediato(), req.valorPrevisto(), receita.getDataPrevista(), receita.getDescricao()));
         }
 
         return ReceitaResponse.de(receita, BigDecimal.ZERO, List.of());

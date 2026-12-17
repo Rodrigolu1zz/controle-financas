@@ -68,6 +68,8 @@ export class ReceitasComponent implements OnInit {
   valorPrevisto: number | null = null;
   dataPrevista = new Date().toISOString().slice(0, 10);
   contaIdRecebimentoImediato = '';
+  recorrente = false;
+  dataFimRecorrencia = '';
 
   receitasFiltradas = computed(() => {
     const filtro = this.filtroStatus();
@@ -131,13 +133,17 @@ export class ReceitasComponent implements OnInit {
       categoria: this.categoria.trim(),
       valorPrevisto: Number(this.valorPrevisto),
       dataPrevista: this.dataPrevista,
-      contaIdRecebimentoImediato: this.contaIdRecebimentoImediato || undefined
+      contaIdRecebimentoImediato: this.contaIdRecebimentoImediato || undefined,
+      recorrente: this.recorrente || undefined,
+      dataFimRecorrencia: this.recorrente && this.dataFimRecorrencia ? this.dataFimRecorrencia : undefined
     }).subscribe({
       next: () => {
         this.descricao = '';
         this.categoria = '';
         this.valorPrevisto = null;
         this.contaIdRecebimentoImediato = '';
+        this.recorrente = false;
+        this.dataFimRecorrencia = '';
         this.mostrarForm.set(false);
         this.carregarTudo();
       },

@@ -7,6 +7,9 @@ import com.financas.despesa.dto.DespesaResponse;
 import com.financas.movimentacao.Movimentacao;
 import com.financas.movimentacao.MovimentacaoRepository;
 import com.financas.movimentacao.dto.MovimentacaoResponse;
+import com.financas.recorrencia.Recorrencia;
+import com.financas.recorrencia.RecorrenciaService;
+import com.financas.recorrencia.TipoRecorrencia;
 import com.financas.shared.LiquidacaoRequest;
 import com.financas.shared.RegraDeNegocioException;
 import com.financas.shared.StatusLancamento;
@@ -24,18 +27,23 @@ public class DespesaService {
     private final DespesaRepository despesaRepository;
     private final MovimentacaoRepository movimentacaoRepository;
     private final ContaRepository contaRepository;
+    private final RecorrenciaService recorrenciaService;
 
     public DespesaService(
             DespesaRepository despesaRepository,
             MovimentacaoRepository movimentacaoRepository,
-            ContaRepository contaRepository) {
+            ContaRepository contaRepository,
+            RecorrenciaService recorrenciaService) {
         this.despesaRepository = despesaRepository;
         this.movimentacaoRepository = movimentacaoRepository;
         this.contaRepository = contaRepository;
+        this.recorrenciaService = recorrenciaService;
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public List<DespesaResponse> listar(UUID usuarioId, Integer ano, Integer mes, String categoria) {
+        recorrenciaService.gerarOcorrenciasPendentes(usuarioId, TipoRecorrencia.DESPESA, ano, mes);
+
         String catFiltro = (categoria != null && !categoria.isBlank()) ? categoria.trim() : null;
 
         return despesaRepository.findByUsuarioIdOrderByDataVencimentoAscCriadoEmAsc(usuarioId).stream()
@@ -60,12 +68,35 @@ public class DespesaService {
 
     @Transactional
     public DespesaResponse criar(UUID usuarioId, DespesaRequest req) {
-        Despesa despesa = despesaRepository.save(new Despesa(
-                usuarioId, req.descricao().trim(), req.categoria().trim(), req.valorTotal(), req.dataVencimento()));
+        Despesa despesa = new Despesa(
+                usuarioId, req.descricao().trim(), req.categoria().trim(), req.valorTotal(), req.dataVencimento());
+
+        if (Boolean.TRUE.equals(req.recorrente())) {
+            Recorrencia rec = recorrenciaService.criarSemGerar(
+                    usuarioId,
+                    TipoRecorrencia.DESPESA,
+                    despesa.getDescricao(),
+                    despesa.getCategoria(),
+                    despesa.getValorTotal(),
+                    despesa.getDataVencimento(),
+                    req.dataFimRecorrencia()
+            );
+            despesa.vincularRecorrencia(
+                    rec.getId(),
+                    (short) despesa.getDataVencimento().getYear(),
+                    (short) despesa.getDataVencimento().getMonthValue()
+            );
+        }
+
+        despesa = despesaRepository.save(despesa);
+
+        if (Boolean.TRUE.equals(req.recorrente())) {
+            recorrenciaService.gerarOcorrenciasPendentes(usuarioId, TipoRecorrencia.DESPESA, null, null);
+        }
 
         if (req.contaIdPagamentoImediato() != null) {
             return registrarPagamento(usuarioId, despesa.getId(), new LiquidacaoRequest(
-                    req.contaIdPagamentoImediato(), req.valorTotal(), req.dataVencimento(), despesa.getDescricao()));
+                    req.contaIdPagamentoImediato(), req.valorTotal(), despesa.getDataVencimento(), despesa.getDescricao()));
         }
 
         return DespesaResponse.de(despesa, BigDecimal.ZERO, List.of());
@@ -85,7 +116,6 @@ public class DespesaService {
                     && req.valorTotal().compareTo(despesa.getValorTotal()) != 0) {
                 throw new RegraDeNegocioException("Não é possível alterar o valor de uma compra com fatura já paga");
             }
-            // Mantém a data de vencimento vinculada à fatura do cartão
             despesa.atualizar(req.descricao().trim(), req.categoria().trim(), req.valorTotal(), null);
             return montarDetalhe(despesa);
         }

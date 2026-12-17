@@ -23,6 +23,8 @@ export interface CriarDespesaRequest {
   valorTotal: number;
   dataVencimento?: string;
   contaIdPagamentoImediato?: string;
+  recorrente?: boolean;
+  dataFimRecorrencia?: string;
 }
 
 export interface FiltrosDespesa {
