@@ -154,8 +154,8 @@ select option {
   select option {
     padding: 8px 12px;
     border-radius: 9px;
-    background: transparent;
-    color: var(--text-primary);
+    background-color: transparent !important;
+    color: var(--text-primary) !important;
     font-size: 0.9rem;
     font-weight: 500;
     cursor: pointer;
@@ -163,22 +163,41 @@ select option {
     transition: background-color 0.12s ease, color 0.12s ease;
   }
 
-  select option:hover {
-    background: var(--surface-blue);
-  }
-
   select option:checked {
-    background: var(--brand-soft);
-    color: var(--brand-primary);
+    background-color: var(--surface-blue) !important;
+    color: var(--brand-primary) !important;
     font-weight: 600;
   }
 
-  select option:disabled {
-    color: var(--text-muted);
+  select option:hover,
+  select option:focus {
+    background-color: var(--brand-soft) !important;
+    color: var(--brand-primary) !important;
+    outline: none;
+  }
+
+  [data-theme="dark"] select option:checked {
+    color: var(--brand-secondary) !important;
+  }
+
+  [data-theme="dark"] select option:hover,
+  [data-theme="dark"] select option:focus {
+    background-color: var(--brand-soft) !important;
+    color: #ffffff !important;
+  }
+
+  select option:disabled,
+  select option:disabled:hover {
+    background-color: transparent !important;
+    color: var(--text-muted) !important;
     cursor: default;
   }
 
   select option::checkmark {
     color: var(--brand-primary);
+  }
+
+  [data-theme="dark"] select option::checkmark {
+    color: var(--brand-secondary);
   }
 }
