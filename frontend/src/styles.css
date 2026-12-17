@@ -201,3 +201,227 @@ select option {
     color: var(--brand-secondary);
   }
 }
+
+/* Fase 1: Filtros de mês/categoria e modal de edição (compartilhados) */
+.barra-filtros-linha {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.barra-filtros-linha .abas {
+  margin-bottom: 0 !important;
+}
+
+.filtros-secundarios {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.filtro-pilula-global {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0 12px;
+  color: var(--text-secondary);
+  box-shadow: var(--shadow-card);
+  min-height: 38px;
+  transition: border-color 0.15s ease;
+}
+
+.filtro-pilula-global:focus-within {
+  border-color: var(--brand-primary);
+}
+
+.filtro-pilula-global select {
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text-primary);
+  font-size: 0.86rem;
+  font-weight: 500;
+  padding: 7px 4px 7px 0;
+  cursor: pointer;
+}
+
+.filtro-mes {
+  padding: 0 6px;
+  gap: 2px;
+}
+
+.btn-nav-mes {
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.btn-nav-mes:hover {
+  background: var(--surface-blue);
+  color: var(--brand-primary);
+}
+
+.btn-rotulo-mes {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.btn-rotulo-mes:hover {
+  background: var(--surface-blue);
+  color: var(--text-primary);
+}
+
+.btn-rotulo-mes.ativo {
+  background: var(--brand-soft);
+  color: var(--brand-primary);
+}
+
+.btn-editar-global {
+  padding: 7px 13px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface-blue);
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-editar-global:hover {
+  border-color: var(--brand-primary);
+  color: var(--brand-primary);
+}
+
+.modal-edicao-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 1000;
+}
+
+.modal-edicao-card {
+  width: 100%;
+  max-width: 460px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 22px;
+  box-shadow: 0 18px 42px rgba(15, 23, 42, 0.25);
+}
+
+.modal-edicao-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.modal-edicao-topo h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  color: var(--text-primary);
+}
+
+.modal-edicao-fechar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: var(--surface-blue);
+  color: var(--text-secondary);
+  font-size: 1.2rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-edicao-fechar:hover {
+  color: var(--text-primary);
+}
+
+.modal-edicao-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.modal-edicao-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.modal-edicao-form label span {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.modal-edicao-form input,
+.modal-edicao-form select {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-blue);
+  color: var(--text-primary);
+  font-size: 0.92rem;
+  outline: none;
+}
+
+.modal-edicao-form input:focus,
+.modal-edicao-form select:focus {
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 3px var(--brand-soft);
+}
+
+.modal-edicao-dupla {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.modal-edicao-acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+@media (max-width: 640px) {
+  .modal-edicao-dupla {
+    grid-template-columns: 1fr;
+  }
+}

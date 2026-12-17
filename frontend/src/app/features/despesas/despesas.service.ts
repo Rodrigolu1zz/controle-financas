@@ -1,6 +1,6 @@
 import { environment } from '../../../environments/environment';
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { LiquidacaoPayload } from '../../shared/components/modal-liquidacao/modal-liquidacao.component';
 
@@ -25,17 +25,31 @@ export interface CriarDespesaRequest {
   contaIdPagamentoImediato?: string;
 }
 
+export interface FiltrosDespesa {
+  ano?: number;
+  mes?: number;
+  categoria?: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class DespesasService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = `${environment.apiUrl}/despesas`;
 
-  listar(): Observable<Despesa[]> {
-    return this.http.get<Despesa[]>(this.apiUrl);
+  listar(filtros?: FiltrosDespesa): Observable<Despesa[]> {
+    let params = new HttpParams();
+    if (filtros?.ano) params = params.set('ano', String(filtros.ano));
+    if (filtros?.mes) params = params.set('mes', String(filtros.mes));
+    if (filtros?.categoria) params = params.set('categoria', filtros.categoria);
+    return this.http.get<Despesa[]>(this.apiUrl, { params });
   }
 
   criar(payload: CriarDespesaRequest): Observable<Despesa> {
     return this.http.post<Despesa>(this.apiUrl, payload);
+  }
+
+  atualizar(id: string, payload: CriarDespesaRequest): Observable<Despesa> {
+    return this.http.put<Despesa>(`${this.apiUrl}/${id}`, payload);
   }
 
   registrarPagamento(id: string, payload: LiquidacaoPayload): Observable<Despesa> {

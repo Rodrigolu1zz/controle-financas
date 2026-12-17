@@ -53,6 +53,15 @@ public class Receita {
         this.criadoEm = OffsetDateTime.now();
     }
 
+    public void atualizar(String descricao, String categoria, BigDecimal valorPrevisto, LocalDate dataPrevista) {
+        this.descricao = descricao;
+        this.categoria = categoria;
+        this.valorPrevisto = valorPrevisto;
+        if (dataPrevista != null) {
+            this.dataPrevista = dataPrevista;
+        }
+    }
+
     public void atualizarStatusPorValorRecebido(BigDecimal valorRecebido) {
         if (valorRecebido.compareTo(BigDecimal.ZERO) <= 0) {
             this.status = StatusLancamento.PENDENTE;

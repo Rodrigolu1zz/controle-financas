@@ -35,8 +35,13 @@ public class DespesaService {
     }
 
     @Transactional(readOnly = true)
-    public List<DespesaResponse> listar(UUID usuarioId) {
+    public List<DespesaResponse> listar(UUID usuarioId, Integer ano, Integer mes, String categoria) {
+        String catFiltro = (categoria != null && !categoria.isBlank()) ? categoria.trim() : null;
+
         return despesaRepository.findByUsuarioIdOrderByDataVencimentoAscCriadoEmAsc(usuarioId).stream()
+                .filter(d -> ano == null || d.getDataVencimento().getYear() == ano)
+                .filter(d -> mes == null || d.getDataVencimento().getMonthValue() == mes)
+                .filter(d -> catFiltro == null || d.getCategoria().equalsIgnoreCase(catFiltro))
                 .map(d -> {
                     BigDecimal pago = (d.getFaturaId() != null && d.getStatus() == StatusLancamento.CONCLUIDA)
                             ? d.getValorTotal()
@@ -64,6 +69,37 @@ public class DespesaService {
         }
 
         return DespesaResponse.de(despesa, BigDecimal.ZERO, List.of());
+    }
+
+    @Transactional
+    public DespesaResponse atualizar(UUID usuarioId, UUID despesaId, DespesaRequest req) {
+        Despesa despesa = despesaRepository.findByIdAndUsuarioId(despesaId, usuarioId)
+                .orElseThrow(() -> new EntityNotFoundException("Despesa não encontrada"));
+
+        if (despesa.getStatus() == StatusLancamento.CANCELADA) {
+            throw new RegraDeNegocioException("Não é possível editar uma despesa cancelada");
+        }
+
+        if (despesa.getFaturaId() != null) {
+            if (despesa.getStatus() == StatusLancamento.CONCLUIDA
+                    && req.valorTotal().compareTo(despesa.getValorTotal()) != 0) {
+                throw new RegraDeNegocioException("Não é possível alterar o valor de uma compra com fatura já paga");
+            }
+            // Mantém a data de vencimento vinculada à fatura do cartão
+            despesa.atualizar(req.descricao().trim(), req.categoria().trim(), req.valorTotal(), null);
+            return montarDetalhe(despesa);
+        }
+
+        BigDecimal valorPagoAtual = movimentacaoRepository.somarValorPorDespesa(despesaId);
+        if (req.valorTotal().compareTo(valorPagoAtual) < 0) {
+            throw new RegraDeNegocioException(
+                    "O valor total não pode ser menor que o valor já pago (R$ " + valorPagoAtual + ")");
+        }
+
+        despesa.atualizar(req.descricao().trim(), req.categoria().trim(), req.valorTotal(), req.dataVencimento());
+        despesa.atualizarStatusPorValorPago(valorPagoAtual);
+
+        return montarDetalhe(despesa);
     }
 
     @Transactional

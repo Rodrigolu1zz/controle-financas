@@ -9,6 +9,8 @@ import { StatusLancamento } from '../despesas/despesas.service';
 import { Receita, ReceitasService } from './receitas.service';
 import { LiquidacaoPayload, ModalLiquidacaoComponent } from '../../shared/components/modal-liquidacao/modal-liquidacao.component';
 
+const MESES_CURTOS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+
 @Component({
   selector: 'app-receitas',
   standalone: true,
@@ -28,8 +30,38 @@ export class ReceitasComponent implements OnInit {
   mostrarForm = signal(false);
   erro = signal<string | null>(null);
 
+  // Filtros de competência e categoria
+  filtrarPorMes = signal(false);
+  anoFiltro = signal(new Date().getFullYear());
+  mesFiltro = signal(new Date().getMonth() + 1);
+  filtroCategoria = '';
+
+  rotuloMes = computed(() =>
+    this.filtrarPorMes()
+      ? `${MESES_CURTOS[this.mesFiltro() - 1]}/${this.anoFiltro()}`
+      : 'Todos os meses'
+  );
+
   receitaSelecionada = signal<Receita | null>(null);
   erroModal = signal<string | null>(null);
+
+  // Modal de edição
+  receitaEditando = signal<Receita | null>(null);
+  editDescricao = '';
+  editCategoria = '';
+  editValorPrevisto: number | null = null;
+  editDataPrevista = '';
+  erroEdicao = signal<string | null>(null);
+  salvandoEdicao = signal(false);
+
+  opcoesCategoriaEdicao = computed(() => {
+    const nomes = this.categorias().map(c => c.nome);
+    const atual = this.receitaEditando()?.categoria;
+    if (atual && !nomes.some(n => n.toLowerCase() === atual.toLowerCase())) {
+      return [atual, ...nomes];
+    }
+    return nomes;
+  });
 
   descricao = '';
   categoria = '';
@@ -50,10 +82,45 @@ export class ReceitasComponent implements OnInit {
   carregarTudo(): void {
     this.contasService.listarComSaldos().subscribe({ next: (res) => this.contas.set(res.contas) });
     this.categoriasService.listar('RECEITA').subscribe({ next: (lista) => this.categorias.set(lista) });
-    this.receitasService.listar().subscribe({
+    this.carregarReceitas();
+  }
+
+  carregarReceitas(): void {
+    this.erro.set(null);
+    this.receitasService.listar({
+      ano: this.filtrarPorMes() ? this.anoFiltro() : undefined,
+      mes: this.filtrarPorMes() ? this.mesFiltro() : undefined,
+      categoria: this.filtroCategoria || undefined
+    }).subscribe({
       next: (lista) => this.receitas.set(lista),
       error: () => this.erro.set('Erro ao carregar receitas.')
     });
+  }
+
+  alternarFiltroMes(): void {
+    if (!this.filtrarPorMes()) {
+      const hoje = new Date();
+      this.anoFiltro.set(hoje.getFullYear());
+      this.mesFiltro.set(hoje.getMonth() + 1);
+      this.filtrarPorMes.set(true);
+    } else {
+      this.filtrarPorMes.set(false);
+    }
+    this.carregarReceitas();
+  }
+
+  mudarMes(delta: number): void {
+    if (!this.filtrarPorMes()) {
+      const hoje = new Date();
+      this.anoFiltro.set(hoje.getFullYear());
+      this.mesFiltro.set(hoje.getMonth() + 1);
+      this.filtrarPorMes.set(true);
+    } else {
+      const data = new Date(this.anoFiltro(), this.mesFiltro() - 1 + delta, 1);
+      this.anoFiltro.set(data.getFullYear());
+      this.mesFiltro.set(data.getMonth() + 1);
+    }
+    this.carregarReceitas();
   }
 
   criar(): void {
@@ -75,6 +142,47 @@ export class ReceitasComponent implements OnInit {
         this.carregarTudo();
       },
       error: (err) => this.erro.set(err.error?.detail || 'Erro ao criar receita.')
+    });
+  }
+
+  abrirEdicao(r: Receita): void {
+    this.erroEdicao.set(null);
+    this.receitaEditando.set(r);
+    this.editDescricao = r.descricao;
+    this.editCategoria = r.categoria;
+    this.editValorPrevisto = r.valorPrevisto;
+    this.editDataPrevista = r.dataPrevista;
+  }
+
+  fecharEdicao(): void {
+    this.receitaEditando.set(null);
+    this.erroEdicao.set(null);
+  }
+
+  salvarEdicao(): void {
+    const receita = this.receitaEditando();
+    if (!receita || !this.editDescricao.trim() || !this.editCategoria.trim() || !this.editValorPrevisto || this.editValorPrevisto <= 0) {
+      return;
+    }
+
+    this.salvandoEdicao.set(true);
+    this.erroEdicao.set(null);
+
+    this.receitasService.atualizar(receita.id, {
+      descricao: this.editDescricao.trim(),
+      categoria: this.editCategoria.trim(),
+      valorPrevisto: Number(this.editValorPrevisto),
+      dataPrevista: this.editDataPrevista
+    }).subscribe({
+      next: () => {
+        this.salvandoEdicao.set(false);
+        this.receitaEditando.set(null);
+        this.carregarReceitas();
+      },
+      error: (err) => {
+        this.salvandoEdicao.set(false);
+        this.erroEdicao.set(err.error?.detail || err.error?.mensagem || 'Não foi possível salvar a edição.');
+      }
     });
   }
 

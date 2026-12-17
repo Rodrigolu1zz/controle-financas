@@ -29,10 +29,17 @@ export class MovimentacoesService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = `${environment.apiUrl}/movimentacoes`;
 
-  listar(filtros?: { contaId?: string; tipo?: TipoMovimentacao | '' }): Observable<Movimentacao[]> {
+  listar(filtros?: {
+    contaId?: string;
+    tipo?: TipoMovimentacao | '';
+    dataInicio?: string;
+    dataFim?: string;
+  }): Observable<Movimentacao[]> {
     let params = new HttpParams();
     if (filtros?.contaId) params = params.set('contaId', filtros.contaId);
     if (filtros?.tipo) params = params.set('tipo', filtros.tipo);
+    if (filtros?.dataInicio) params = params.set('dataInicio', filtros.dataInicio);
+    if (filtros?.dataFim) params = params.set('dataFim', filtros.dataFim);
     return this.http.get<Movimentacao[]>(this.apiUrl, { params });
   }
 

@@ -35,8 +35,13 @@ public class ReceitaService {
     }
 
     @Transactional(readOnly = true)
-    public List<ReceitaResponse> listar(UUID usuarioId) {
+    public List<ReceitaResponse> listar(UUID usuarioId, Integer ano, Integer mes, String categoria) {
+        String catFiltro = (categoria != null && !categoria.isBlank()) ? categoria.trim() : null;
+
         return receitaRepository.findByUsuarioIdOrderByDataPrevistaDescCriadoEmDesc(usuarioId).stream()
+                .filter(r -> ano == null || r.getDataPrevista().getYear() == ano)
+                .filter(r -> mes == null || r.getDataPrevista().getMonthValue() == mes)
+                .filter(r -> catFiltro == null || r.getCategoria().equalsIgnoreCase(catFiltro))
                 .map(r -> {
                     BigDecimal recebido = movimentacaoRepository.somarValorPorReceita(r.getId());
                     return ReceitaResponse.de(r, recebido, List.of());
@@ -62,6 +67,27 @@ public class ReceitaService {
         }
 
         return ReceitaResponse.de(receita, BigDecimal.ZERO, List.of());
+    }
+
+    @Transactional
+    public ReceitaResponse atualizar(UUID usuarioId, UUID receitaId, ReceitaRequest req) {
+        Receita receita = receitaRepository.findByIdAndUsuarioId(receitaId, usuarioId)
+                .orElseThrow(() -> new EntityNotFoundException("Receita não encontrada"));
+
+        if (receita.getStatus() == StatusLancamento.CANCELADA) {
+            throw new RegraDeNegocioException("Não é possível editar uma receita cancelada");
+        }
+
+        BigDecimal valorRecebidoAtual = movimentacaoRepository.somarValorPorReceita(receitaId);
+        if (req.valorPrevisto().compareTo(valorRecebidoAtual) < 0) {
+            throw new RegraDeNegocioException(
+                    "O valor previsto não pode ser menor que o valor já recebido (R$ " + valorRecebidoAtual + ")");
+        }
+
+        receita.atualizar(req.descricao().trim(), req.categoria().trim(), req.valorPrevisto(), req.dataPrevista());
+        receita.atualizarStatusPorValorRecebido(valorRecebidoAtual);
+
+        return montarDetalhe(receita);
     }
 
     @Transactional

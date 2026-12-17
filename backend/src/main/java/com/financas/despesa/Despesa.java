@@ -62,6 +62,15 @@ public class Despesa {
         this.criadoEm = OffsetDateTime.now();
     }
 
+    public void atualizar(String descricao, String categoria, BigDecimal valorTotal, LocalDate dataVencimento) {
+        this.descricao = descricao;
+        this.categoria = categoria;
+        this.valorTotal = valorTotal;
+        if (dataVencimento != null) {
+            this.dataVencimento = dataVencimento;
+        }
+    }
+
     public void atualizarStatusPorValorPago(BigDecimal valorPago) {
         if (valorPago.compareTo(BigDecimal.ZERO) <= 0) {
             this.status = StatusLancamento.PENDENTE;

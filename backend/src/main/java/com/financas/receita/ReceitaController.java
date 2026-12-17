@@ -4,7 +4,6 @@ import com.financas.receita.dto.ReceitaRequest;
 import com.financas.receita.dto.ReceitaResponse;
 import com.financas.shared.LiquidacaoRequest;
 import com.financas.shared.UsuarioAutenticado;
-//import com.financas.shared.UsuarioDev;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -23,8 +22,11 @@ public class ReceitaController {
     }
 
     @GetMapping
-    public List<ReceitaResponse> listar() {
-        return receitaService.listar(UsuarioAutenticado.id());
+    public List<ReceitaResponse> listar(
+            @RequestParam(required = false) Integer ano,
+            @RequestParam(required = false) Integer mes,
+            @RequestParam(required = false) String categoria) {
+        return receitaService.listar(UsuarioAutenticado.id(), ano, mes, categoria);
     }
 
     @GetMapping("/{id}")
@@ -36,6 +38,11 @@ public class ReceitaController {
     @ResponseStatus(HttpStatus.CREATED)
     public ReceitaResponse criar(@Valid @RequestBody ReceitaRequest request) {
         return receitaService.criar(UsuarioAutenticado.id(), request);
+    }
+
+    @PutMapping("/{id}")
+    public ReceitaResponse atualizar(@PathVariable UUID id, @Valid @RequestBody ReceitaRequest request) {
+        return receitaService.atualizar(UsuarioAutenticado.id(), id, request);
     }
 
     @PostMapping("/{id}/recebimentos")

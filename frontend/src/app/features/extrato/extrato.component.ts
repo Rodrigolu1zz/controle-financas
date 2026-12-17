@@ -1,9 +1,11 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ContasService } from '../contas/contas.service';
 import { Conta } from '../contas/conta.model';
 import { Movimentacao, MovimentacoesService, TipoMovimentacao } from './movimentacoes.service';
+
+const MESES_CURTOS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
 
 @Component({
   selector: 'app-extrato',
@@ -24,6 +26,15 @@ export class ExtratoComponent implements OnInit {
   // Filtros
   filtroContaId = '';
   filtroTipo: TipoMovimentacao | '' = '';
+  filtrarPorMes = signal(false);
+  anoFiltro = signal(new Date().getFullYear());
+  mesFiltro = signal(new Date().getMonth() + 1);
+
+  rotuloMes = computed(() =>
+    this.filtrarPorMes()
+      ? `${MESES_CURTOS[this.mesFiltro() - 1]}/${this.anoFiltro()}`
+      : 'Todos os meses'
+  );
 
   // Formulário de lançamento avulso
   novaContaId = '';
@@ -42,11 +53,51 @@ export class ExtratoComponent implements OnInit {
     this.carregarExtrato();
   }
 
+  alternarFiltroMes(): void {
+    if (!this.filtrarPorMes()) {
+      const hoje = new Date();
+      this.anoFiltro.set(hoje.getFullYear());
+      this.mesFiltro.set(hoje.getMonth() + 1);
+      this.filtrarPorMes.set(true);
+    } else {
+      this.filtrarPorMes.set(false);
+    }
+    this.carregarExtrato();
+  }
+
+  mudarMes(delta: number): void {
+    if (!this.filtrarPorMes()) {
+      const hoje = new Date();
+      this.anoFiltro.set(hoje.getFullYear());
+      this.mesFiltro.set(hoje.getMonth() + 1);
+      this.filtrarPorMes.set(true);
+    } else {
+      const data = new Date(this.anoFiltro(), this.mesFiltro() - 1 + delta, 1);
+      this.anoFiltro.set(data.getFullYear());
+      this.mesFiltro.set(data.getMonth() + 1);
+    }
+    this.carregarExtrato();
+  }
+
   carregarExtrato(): void {
     this.erro.set(null);
+
+    let dataInicio: string | undefined;
+    let dataFim: string | undefined;
+    if (this.filtrarPorMes()) {
+      const ano = this.anoFiltro();
+      const mes = this.mesFiltro();
+      const mesStr = String(mes).padStart(2, '0');
+      const ultimoDia = new Date(ano, mes, 0).getDate();
+      dataInicio = `${ano}-${mesStr}-01`;
+      dataFim = `${ano}-${mesStr}-${String(ultimoDia).padStart(2, '0')}`;
+    }
+
     this.movService.listar({
       contaId: this.filtroContaId || undefined,
-      tipo: this.filtroTipo || undefined
+      tipo: this.filtroTipo || undefined,
+      dataInicio,
+      dataFim
     }).subscribe({
       next: (lista) => this.movimentacoes.set(lista),
       error: () => this.erro.set('Erro ao carregar o extrato.')

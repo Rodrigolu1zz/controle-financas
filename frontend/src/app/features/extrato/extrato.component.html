@@ -46,6 +46,14 @@
   }
 
   <section class="filtros">
+    <div class="filtro-pilula-global filtro-mes">
+      <button type="button" class="btn-nav-mes" (click)="mudarMes(-1)" title="Mês anterior">‹</button>
+      <button type="button" class="btn-rotulo-mes" [class.ativo]="filtrarPorMes()" (click)="alternarFiltroMes()" title="Alternar entre mês atual e todos os meses">
+        {{ rotuloMes() }}
+      </button>
+      <button type="button" class="btn-nav-mes" (click)="mudarMes(1)" title="Próximo mês">›</button>
+    </div>
+
     <div class="filtro-pilula">
       <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
         <path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5"/>

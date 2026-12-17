@@ -55,12 +55,37 @@
     </form>
   }
 
-  <div class="abas">
-    @for (st of ['TODOS', 'PENDENTE', 'PARCIAL', 'CONCLUIDA']; track st) {
-      <button type="button" class="aba" [class.ativa]="filtroStatus() === st" (click)="filtroStatus.set($any(st))">
-        {{ st }}
-      </button>
-    }
+  <div class="barra-filtros-linha">
+    <div class="abas">
+      @for (st of ['TODOS', 'PENDENTE', 'PARCIAL', 'CONCLUIDA']; track st) {
+        <button type="button" class="aba" [class.ativa]="filtroStatus() === st" (click)="filtroStatus.set($any(st))">
+          {{ st }}
+        </button>
+      }
+    </div>
+
+    <div class="filtros-secundarios">
+      <div class="filtro-pilula-global filtro-mes">
+        <button type="button" class="btn-nav-mes" (click)="mudarMes(-1)" title="Mês anterior">‹</button>
+        <button type="button" class="btn-rotulo-mes" [class.ativo]="filtrarPorMes()" (click)="alternarFiltroMes()" title="Alternar entre mês atual e todos os meses">
+          {{ rotuloMes() }}
+        </button>
+        <button type="button" class="btn-nav-mes" (click)="mudarMes(1)" title="Próximo mês">›</button>
+      </div>
+
+      <div class="filtro-pilula-global">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>
+          <line x1="7" y1="7" x2="7.01" y2="7"/>
+        </svg>
+        <select [(ngModel)]="filtroCategoria" (change)="carregarReceitas()">
+          <option value="">Todas as categorias</option>
+          @for (cat of categorias(); track cat.id) {
+            <option [value]="cat.nome">{{ cat.nome }}</option>
+          }
+        </select>
+      </div>
+    </div>
   </div>
 
   <div class="lista-cards">
@@ -97,6 +122,9 @@
             }
           </span>
           <div class="acoes">
+            @if (r.status !== 'CANCELADA') {
+              <button type="button" class="btn-editar-global" (click)="abrirEdicao(r)">Editar</button>
+            }
             @if (r.status === 'PENDENTE' || r.status === 'PARCIAL') {
               <button type="button" class="btn-receber" (click)="abrirModalRecebimento(r)">Receber</button>
             }
@@ -114,10 +142,60 @@
           </svg>
         </span>
         <strong>Nenhuma receita encontrada</strong>
-        <p>Altere o filtro acima ou clique em "+ Nova Receita" para cadastrar.</p>
+        <p>Altere os filtros acima ou clique em "+ Nova Receita" para cadastrar.</p>
       </div>
     }
   </div>
+
+  @if (receitaEditando()) {
+    <div class="modal-edicao-backdrop" (click)="fecharEdicao()">
+      <div class="modal-edicao-card" (click)="$event.stopPropagation()">
+        <div class="modal-edicao-topo">
+          <h3>Editar receita</h3>
+          <button type="button" class="modal-edicao-fechar" (click)="fecharEdicao()" aria-label="Fechar">×</button>
+        </div>
+
+        @if (erroEdicao()) {
+          <div class="alerta-erro">{{ erroEdicao() }}</div>
+        }
+
+        <form class="modal-edicao-form" (ngSubmit)="salvarEdicao()">
+          <label>
+            <span>Descrição</span>
+            <input type="text" name="editDescricao" [(ngModel)]="editDescricao" required />
+          </label>
+
+          <label>
+            <span>Categoria</span>
+            <select name="editCategoria" [(ngModel)]="editCategoria" required>
+              @for (cat of opcoesCategoriaEdicao(); track cat) {
+                <option [value]="cat">{{ cat }}</option>
+              }
+            </select>
+          </label>
+
+          <div class="modal-edicao-dupla">
+            <label>
+              <span>Valor (R$)</span>
+              <input type="number" step="0.01" min="0.01" name="editValorPrevisto" [(ngModel)]="editValorPrevisto" required />
+            </label>
+
+            <label>
+              <span>Data prevista</span>
+              <input type="date" name="editDataPrevista" [(ngModel)]="editDataPrevista" required />
+            </label>
+          </div>
+
+          <div class="modal-edicao-acoes">
+            <button type="button" class="btn-editar-global" (click)="fecharEdicao()">Cancelar</button>
+            <button type="submit" class="btn-primario" [disabled]="salvandoEdicao()">
+              {{ salvandoEdicao() ? 'Salvando...' : 'Salvar alterações' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
 
   @if (receitaSelecionada(); as sel) {
     <app-modal-liquidacao

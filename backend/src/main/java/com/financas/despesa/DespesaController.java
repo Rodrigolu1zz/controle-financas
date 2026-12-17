@@ -4,7 +4,6 @@ import com.financas.despesa.dto.DespesaRequest;
 import com.financas.despesa.dto.DespesaResponse;
 import com.financas.shared.LiquidacaoRequest;
 import com.financas.shared.UsuarioAutenticado;
-//import com.financas.shared.UsuarioDev;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -23,8 +22,11 @@ public class DespesaController {
     }
 
     @GetMapping
-    public List<DespesaResponse> listar() {
-        return despesaService.listar(UsuarioAutenticado.id());
+    public List<DespesaResponse> listar(
+            @RequestParam(required = false) Integer ano,
+            @RequestParam(required = false) Integer mes,
+            @RequestParam(required = false) String categoria) {
+        return despesaService.listar(UsuarioAutenticado.id(), ano, mes, categoria);
     }
 
     @GetMapping("/{id}")
@@ -36,6 +38,11 @@ public class DespesaController {
     @ResponseStatus(HttpStatus.CREATED)
     public DespesaResponse criar(@Valid @RequestBody DespesaRequest request) {
         return despesaService.criar(UsuarioAutenticado.id(), request);
+    }
+
+    @PutMapping("/{id}")
+    public DespesaResponse atualizar(@PathVariable UUID id, @Valid @RequestBody DespesaRequest request) {
+        return despesaService.atualizar(UsuarioAutenticado.id(), id, request);
     }
 
     @PostMapping("/{id}/pagamentos")
