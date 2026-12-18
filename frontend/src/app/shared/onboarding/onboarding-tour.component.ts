@@ -39,6 +39,13 @@ const PASSOS_TOUR: PassoTour[] = [
     dica: 'Comece cadastrando suas contas bancárias ou carteira no botão "+ Nova Conta" no topo do Início.'
   },
   {
+    seletor: '[data-tour="minhas-contas"]',
+    etiqueta: 'Cofrinhos',
+    titulo: 'Cofrinhos e metas dentro das contas',
+    descricao: 'Clique em qualquer conta em "Minhas Contas" para criar cofrinhos (como Reserva de Emergência ou Viagem), definir metas, transferir dinheiro do saldo livre para guardar, resgatar quando precisar e lançar rendimentos.',
+    dica: 'Guardar ou resgatar de um cofrinho não entra como despesa nem receita, mantendo seus gráficos e orçamentos sempre exatos.'
+  },
+  {
     seletor: '[data-tour="nav-extrato"]',
     noMenuLateral: true,
     etiqueta: 'Movimentações',
