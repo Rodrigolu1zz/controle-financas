@@ -1,18 +1,22 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { CurrencyPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Categoria, CategoriasService, TipoCategoria } from './categorias.service';
+import { OrcamentoAcompanhamento, OrcamentosService } from '../orcamentos/orcamentos.service';
 
 @Component({
   selector: 'app-categorias',
   standalone: true,
-  imports: [FormsModule],
+  imports: [CurrencyPipe, FormsModule],
   templateUrl: './categorias.component.html',
   styleUrl: './categorias.component.css'
 })
 export class CategoriasComponent implements OnInit {
   private readonly categoriasService = inject(CategoriasService);
+  private readonly orcamentosService = inject(OrcamentosService);
 
   todas = signal<Categoria[]>([]);
+  orcamentos = signal<OrcamentoAcompanhamento[]>([]);
   abaAtiva = signal<TipoCategoria>('DESPESA');
   mostrarForm = signal(false);
 
@@ -23,6 +27,12 @@ export class CategoriasComponent implements OnInit {
   salvando = signal(false);
   erro = signal<string | null>(null);
   sucesso = signal<string | null>(null);
+
+  // Modal de limite mensal
+  categoriaLimite = signal<Categoria | null>(null);
+  valorLimiteForm: number | null = null;
+  salvandoLimite = signal(false);
+  erroLimite = signal<string | null>(null);
 
   categoriasVisiveis = computed(() =>
     this.todas().filter((c) => c.tipo === this.abaAtiva())
@@ -59,6 +69,9 @@ export class CategoriasComponent implements OnInit {
 
   carregar(): void {
     this.carregando.set(true);
+    this.orcamentosService.acompanhar().subscribe({
+      next: (lista) => this.orcamentos.set(lista)
+    });
     this.categoriasService.listar().subscribe({
       next: (lista) => {
         this.todas.set(lista);
@@ -68,6 +81,62 @@ export class CategoriasComponent implements OnInit {
         this.erro.set('Não foi possível carregar as categorias.');
         this.carregando.set(false);
       }
+    });
+  }
+
+  orcamentoDaCategoria(nome: string): OrcamentoAcompanhamento | undefined {
+    return this.orcamentos().find(o => o.categoria.toLowerCase() === nome.toLowerCase());
+  }
+
+  abrirModalLimite(cat: Categoria): void {
+    const atual = this.orcamentoDaCategoria(cat.nome);
+    this.categoriaLimite.set(cat);
+    this.valorLimiteForm = atual ? atual.valorLimite : null;
+    this.erroLimite.set(null);
+  }
+
+  fecharModalLimite(): void {
+    this.categoriaLimite.set(null);
+    this.erroLimite.set(null);
+  }
+
+  salvarLimite(): void {
+    const cat = this.categoriaLimite();
+    if (!cat || !this.valorLimiteForm || this.valorLimiteForm <= 0) {
+      this.erroLimite.set('Informe um limite mensal maior que zero.');
+      return;
+    }
+
+    this.salvandoLimite.set(true);
+    this.erroLimite.set(null);
+
+    this.orcamentosService.salvar(cat.nome, Number(this.valorLimiteForm)).subscribe({
+      next: () => {
+        this.salvandoLimite.set(false);
+        this.categoriaLimite.set(null);
+        this.sucesso.set(`Limite mensal definido para "${cat.nome}".`);
+        this.carregar();
+      },
+      error: (err) => {
+        this.salvandoLimite.set(false);
+        this.erroLimite.set(err?.error?.detail || 'Não foi possível salvar o limite.');
+      }
+    });
+  }
+
+  removerLimite(): void {
+    const cat = this.categoriaLimite();
+    if (!cat) return;
+    const atual = this.orcamentoDaCategoria(cat.nome);
+    if (!atual) return;
+
+    this.orcamentosService.excluir(atual.id).subscribe({
+      next: () => {
+        this.categoriaLimite.set(null);
+        this.sucesso.set(`Limite removido de "${cat.nome}".`);
+        this.carregar();
+      },
+      error: () => this.erroLimite.set('Não foi possível remover o limite.')
     });
   }
 

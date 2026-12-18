@@ -2,7 +2,7 @@
   <header class="topo">
     <div>
       <h1>Categorias</h1>
-      <p class="subtitulo">Organize categorias de despesas e receitas para padronizar seus lançamentos</p>
+      <p class="subtitulo">Organize categorias de despesas e receitas e defina tetos mensais de gasto</p>
     </div>
     <button type="button" class="btn-primario" (click)="alternarForm()">
       {{ mostrarForm() ? 'Cancelar' : '+ Nova Categoria' }}
@@ -89,13 +89,28 @@
             </span>
             <div>
               <strong class="item-titulo">{{ cat.nome }}</strong>
-              <span class="meta">{{ cat.tipo === 'DESPESA' ? 'Despesa' : 'Receita' }}</span>
+              @if (cat.tipo === 'DESPESA') {
+                @if (orcamentoDaCategoria(cat.nome); as orc) {
+                  <span class="meta">Limite: {{ orc.valorLimite | currency:'BRL':'symbol':'1.2-2' }}/mês</span>
+                } @else {
+                  <span class="meta">Sem limite mensal</span>
+                }
+              } @else {
+                <span class="meta">Receita</span>
+              }
             </div>
           </div>
 
-          <button type="button" class="btn-cancelar" (click)="excluir(cat)">
-            Excluir
-          </button>
+          <div style="display: flex; gap: 6px; flex-shrink: 0;">
+            @if (cat.tipo === 'DESPESA') {
+              <button type="button" class="btn-editar-global" (click)="abrirModalLimite(cat)">
+                Limite
+              </button>
+            }
+            <button type="button" class="btn-cancelar" (click)="excluir(cat)">
+              Excluir
+            </button>
+          </div>
         </article>
       } @empty {
         <div class="card-vazio">
@@ -109,6 +124,46 @@
           <p>Clique em "+ Nova Categoria" para cadastrar.</p>
         </div>
       }
+    </div>
+  }
+
+  @if (categoriaLimite(); as cat) {
+    <div class="modal-edicao-backdrop" (click)="fecharModalLimite()">
+      <div class="modal-edicao-card" (click)="$event.stopPropagation()">
+        <div class="modal-edicao-topo">
+          <h3>Limite mensal — {{ cat.nome }}</h3>
+          <button type="button" class="modal-edicao-fechar" (click)="fecharModalLimite()" aria-label="Fechar">×</button>
+        </div>
+
+        @if (erroLimite()) {
+          <div class="alerta-erro">{{ erroLimite() }}</div>
+        }
+
+        <form class="modal-edicao-form" (ngSubmit)="salvarLimite()">
+          <label>
+            <span>Teto mensal de gastos (R$)</span>
+            <input
+              type="number"
+              step="0.01"
+              min="0.01"
+              name="valorLimiteForm"
+              [(ngModel)]="valorLimiteForm"
+              placeholder="Ex: 800,00"
+              required
+            />
+          </label>
+
+          <div class="modal-edicao-acoes">
+            @if (orcamentoDaCategoria(cat.nome)) {
+              <button type="button" class="btn-cancelar" (click)="removerLimite()">Remover limite</button>
+            }
+            <button type="button" class="btn-editar-global" (click)="fecharModalLimite()">Cancelar</button>
+            <button type="submit" class="btn-primario" [disabled]="salvandoLimite()">
+              {{ salvandoLimite() ? 'Salvando...' : 'Salvar limite' }}
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   }
 </main>

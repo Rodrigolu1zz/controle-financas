@@ -100,6 +100,50 @@
       </article>
     </section>
 
+    @if (orcamentos().length > 0) {
+      <section class="card-painel card-orcamentos-dash">
+        <div class="painel-header">
+          <h3>Orçamentos do mês</h3>
+          <a routerLink="/categorias" class="link-ver">Gerenciar limites →</a>
+        </div>
+        <div class="orc-lista">
+          @for (o of orcamentos(); track o.id) {
+            <div class="orc-item">
+              <div class="orc-topo">
+                <div class="orc-esq">
+                  <strong>{{ o.categoria }}</strong>
+                  <span class="orc-badge" [class]="o.status.toLowerCase()">
+                    {{ o.status === 'OK' ? 'No limite' : (o.status === 'ATENCAO' ? 'Atenção' : 'Estourado') }}
+                  </span>
+                </div>
+                <span class="orc-valores">
+                  <strong>{{ o.valorGasto | currency:'BRL':'symbol':'1.2-2' }}</strong>
+                  de {{ o.valorLimite | currency:'BRL':'symbol':'1.2-2' }}
+                  <small>({{ o.percentual }}%)</small>
+                </span>
+              </div>
+
+              <div class="orc-barra-bg">
+                <div
+                  class="orc-barra-fill"
+                  [class]="o.status.toLowerCase()"
+                  [style.width.%]="larguraBarra(o.percentual)"
+                ></div>
+              </div>
+
+              <small class="orc-rodape" [class.estourado]="o.valorDisponivel < 0">
+                @if (o.valorDisponivel >= 0) {
+                  Restam {{ o.valorDisponivel | currency:'BRL':'symbol':'1.2-2' }} neste mês
+                } @else {
+                  Excedido em {{ valorAbsoluto(o.valorDisponivel) | currency:'BRL':'symbol':'1.2-2' }}
+                }
+              </small>
+            </div>
+          }
+        </div>
+      </section>
+    }
+
     <section class="grid-inferior">
       <article class="card-painel">
         <div class="painel-header">

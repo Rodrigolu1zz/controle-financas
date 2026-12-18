@@ -6,6 +6,7 @@ import { Chart, registerables } from 'chart.js';
 import { AuthService } from '../../core/auth/auth.service';
 import { ContasService } from '../contas/contas.service';
 import { TipoConta } from '../contas/conta.model';
+import { OrcamentoAcompanhamento, OrcamentosService } from '../orcamentos/orcamentos.service';
 import { DashboardResumo, DashboardService } from './dashboard.service';
 
 Chart.register(...registerables);
@@ -20,6 +21,7 @@ Chart.register(...registerables);
 export class DashboardComponent implements OnInit, OnDestroy {
   private readonly dashboardService = inject(DashboardService);
   private readonly contasService = inject(ContasService);
+  private readonly orcamentosService = inject(OrcamentosService);
   readonly auth = inject(AuthService);
 
   @ViewChild('canvasSaldo') canvasSaldo?: ElementRef<HTMLCanvasElement>;
@@ -29,6 +31,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   private chartCategorias?: Chart;
 
   resumo = signal<DashboardResumo | null>(null);
+  orcamentos = signal<OrcamentoAcompanhamento[]>([]);
   meses = signal(6);
   carregando = signal(true);
   erro = signal<string | null>(null);
@@ -56,6 +59,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.carregando.set(true);
     this.erro.set(null);
 
+    this.orcamentosService.acompanhar().subscribe({
+      next: (lista) => this.orcamentos.set(lista)
+    });
+
     this.dashboardService.obterResumo(this.meses()).subscribe({
       next: (dados) => {
         this.resumo.set(dados);
@@ -67,6 +74,14 @@ export class DashboardComponent implements OnInit, OnDestroy {
         this.carregando.set(false);
       }
     });
+  }
+
+  larguraBarra(percentual: number): number {
+    return Math.min(100, Math.max(0, percentual));
+  }
+
+  valorAbsoluto(valor: number): number {
+    return Math.abs(valor);
   }
 
   criarConta(): void {
