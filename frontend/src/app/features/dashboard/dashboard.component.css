@@ -413,3 +413,15 @@
     height: 160px;
   }
 }
+
+.lista-contas li.conta-clicavel {
+  cursor: pointer;
+  padding: 10px 12px;
+  margin: 0 -12px;
+  border-radius: 10px;
+  transition: background 0.15s ease;
+}
+
+.lista-contas li.conta-clicavel:hover {
+  background: var(--brand-soft);
+}
