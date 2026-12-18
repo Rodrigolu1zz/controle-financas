@@ -4,9 +4,14 @@
       <h1>Extrato</h1>
       <p class="subtitulo">Histórico de entradas, saídas e lançamentos avulsos</p>
     </div>
-    <button type="button" class="btn-primario" (click)="mostrarForm.set(!mostrarForm())">
-      {{ mostrarForm() ? 'Cancelar' : '+ Lançamento Avulso' }}
-    </button>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <a routerLink="/importacao" style="text-decoration:none; display:inline-flex; align-items:center; padding:10px 16px; border-radius:10px; border:1px solid var(--border); background:var(--surface); color:var(--text-primary); font-weight:600; font-size:0.9rem;">
+        Importar OFX / CSV
+      </a>
+      <button type="button" class="btn-primario" (click)="mostrarForm.set(!mostrarForm())">
+        {{ mostrarForm() ? 'Cancelar' : '+ Lançamento Avulso' }}
+      </button>
+    </div>
   </header>
 
   @if (erro()) {
