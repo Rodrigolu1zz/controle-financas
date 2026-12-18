@@ -1,0 +1,268 @@
+<main class="container">
+  <a routerLink="/" class="link-voltar">← Voltar para o Dashboard</a>
+
+  @if (erro()) {
+    <div class="alerta-erro">{{ erro() }}</div>
+  }
+  @if (sucesso()) {
+    <div class="alerta-sucesso">{{ sucesso() }}</div>
+  }
+
+  @if (conta(); as c) {
+    <header class="topo">
+      <div>
+        <h1>{{ c.nome }}</h1>
+        <p class="subtitulo">
+          {{ c.tipo }}
+          @if (c.codigoBanco || c.agencia || c.numeroConta) {
+            · Banco {{ c.codigoBanco || '—' }} · Ag {{ c.agencia || '—' }} · Conta {{ c.numeroConta || '—' }}
+          }
+        </p>
+      </div>
+      <div class="topo-acoes">
+        <button type="button" class="btn-secundario" (click)="abrirEdicaoConta()">
+          {{ mostrarFormConta() ? 'Fechar edição' : 'Editar conta' }}
+        </button>
+        <button type="button" class="btn-primario" (click)="mostrarFormConta.set(false); mostrarFormNovo.set(!mostrarFormNovo())">
+          {{ mostrarFormNovo() ? 'Cancelar' : '+ Novo Cofrinho' }}
+        </button>
+      </div>
+    </header>
+
+    <section class="grid-saldos">
+      <article class="kpi-card">
+        <small>Saldo livre (disponível)</small>
+        <strong class="verde">{{ (c.saldoLivre ?? c.saldoAtual) | currency:'BRL':'symbol':'1.2-2' }}</strong>
+        <span class="kpi-nota">Disponível na conta para gastar ou guardar</span>
+      </article>
+      <article class="kpi-card">
+        <small>Guardado em cofrinhos</small>
+        <strong class="azul">{{ (c.totalCofrinhos ?? 0) | currency:'BRL':'symbol':'1.2-2' }}</strong>
+        <span class="kpi-nota">{{ cofrinhos().length }} cofrinho(s) ativo(s)</span>
+      </article>
+      <article class="kpi-card">
+        <small>Saldo total da conta</small>
+        <strong>{{ c.saldoAtual | currency:'BRL':'symbol':'1.2-2' }}</strong>
+        <span class="kpi-nota">Saldo livre + cofrinhos</span>
+      </article>
+    </section>
+
+    @if (mostrarFormConta()) {
+      <form novalidate class="card-form" (ngSubmit)="salvarConta()">
+        <h3>Editar dados da conta</h3>
+        <div class="form-grid">
+          <input type="text" [(ngModel)]="editContaNome" name="editNome" placeholder="Nome da conta" required />
+          <select [(ngModel)]="editContaTipo" name="editTipo">
+            @for (t of tiposConta; track t) {
+              <option [value]="t">{{ t }}</option>
+            }
+          </select>
+          <input type="text" [(ngModel)]="editCodigoBanco" name="editBanco" placeholder="Cód. Banco (opcional)" maxlength="10" />
+          <input type="text" [(ngModel)]="editAgencia" name="editAgencia" placeholder="Agência (opcional)" maxlength="20" />
+          <input type="text" [(ngModel)]="editNumeroConta" name="editNumero" placeholder="Número da conta (opcional)" maxlength="30" />
+          <label class="checkbox-label">
+            <input type="checkbox" [(ngModel)]="editContaIncluir" name="editIncluir" />
+            Incluir no saldo geral
+          </label>
+        </div>
+        <button type="submit" class="btn-primario">Salvar alterações</button>
+      </form>
+    }
+
+    @if (mostrarFormNovo()) {
+      <form novalidate class="card-form" (ngSubmit)="criarCofrinho()">
+        <h3>Criar novo cofrinho em {{ c.nome }}</h3>
+        <div class="form-grid">
+          <input type="text" [(ngModel)]="novoNome" name="nomeCofrinho" placeholder="Nome (ex: Reserva de Emergência, Viagem)" required />
+          <input type="number" step="0.01" min="0.01" [(ngModel)]="novaMeta" name="metaValor" placeholder="Meta em R$ (opcional)" />
+          <input type="date" [(ngModel)]="novaDataMeta" name="dataMeta" title="Prazo da meta (opcional)" />
+        </div>
+        <button type="submit" class="btn-primario">Criar cofrinho</button>
+      </form>
+    }
+
+    <section class="secao-cofrinhos">
+      <div class="secao-topo">
+        <h2>Cofrinhos desta conta</h2>
+      </div>
+
+      @if (cofrinhos().length > 0) {
+        <div class="grid-cofrinhos">
+          @for (cof of cofrinhos(); track cof.id) {
+            <article class="card-cofrinho">
+              <div class="cof-header">
+                <div>
+                  <h3>{{ cof.nome }}</h3>
+                  @if (cof.dataMeta) {
+                    <small class="texto-secundario">Prazo: {{ cof.dataMeta | date:'dd/MM/yyyy' }}</small>
+                  }
+                </div>
+                <div class="cof-menu">
+                  <button type="button" class="btn-link" (click)="abrirHistorico(cof)">Histórico</button>
+                  <button type="button" class="btn-link" (click)="abrirEdicaoCofrinho(cof)">Editar</button>
+                  <button type="button" class="btn-link perigo" (click)="encerrarCofrinho(cof)">Encerrar</button>
+                </div>
+              </div>
+
+              <div class="cof-saldo">
+                <strong>{{ cof.saldoAtual | currency:'BRL':'symbol':'1.2-2' }}</strong>
+                @if (cof.metaValor) {
+                  <small class="texto-secundario">
+                    de {{ cof.metaValor | currency:'BRL':'symbol':'1.2-2' }} ({{ cof.percentualMeta }}%)
+                  </small>
+                }
+              </div>
+
+              @if (cof.metaValor) {
+                <div class="barra-bg">
+                  <div class="barra-fill" [style.width.%]="cof.percentualMeta"></div>
+                </div>
+              }
+
+              <div class="cof-acoes">
+                <button type="button" class="btn-primario btn-sm" (click)="abrirMovimentacao(cof, 'DEPOSITO')">
+                  Guardar
+                </button>
+                <button type="button" class="btn-secundario btn-sm" [disabled]="cof.saldoAtual <= 0" (click)="abrirMovimentacao(cof, 'RESGATE')">
+                  Resgatar
+                </button>
+                <button type="button" class="btn-secundario btn-sm" (click)="abrirMovimentacao(cof, 'RENDIMENTO')">
+                  + Rendimento
+                </button>
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <div class="estado-vazio">
+          <strong>Nenhum cofrinho criado nesta conta ainda</strong>
+          <p>Separe seu dinheiro por objetivos (ex: Reserva de Emergência, Viagem, IPVA) sem misturar com o saldo livre.</p>
+          <button type="button" class="btn-primario" (click)="mostrarFormNovo.set(true)">+ Criar primeiro cofrinho</button>
+        </div>
+      }
+    </section>
+  }
+</main>
+
+@if (cofrinhoMov(); as cof) {
+  <div class="modal-backdrop" (click)="fecharMovimentacao()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-topo">
+        <h3>
+          @if (tipoMov === 'DEPOSITO') {
+            Guardar em "{{ cof.nome }}"
+          } @else if (tipoMov === 'RESGATE') {
+            Resgatar de "{{ cof.nome }}"
+          } @else {
+            Lançar rendimento em "{{ cof.nome }}"
+          }
+        </h3>
+        <button type="button" class="btn-fechar" (click)="fecharMovimentacao()">×</button>
+      </div>
+
+      <p class="modal-sub">
+        @if (tipoMov === 'DEPOSITO') {
+          Saldo livre disponível na conta: <strong>{{ (conta()?.saldoLivre ?? 0) | currency:'BRL':'symbol':'1.2-2' }}</strong>
+        } @else if (tipoMov === 'RESGATE') {
+          Saldo disponível no cofrinho: <strong>{{ cof.saldoAtual | currency:'BRL':'symbol':'1.2-2' }}</strong>
+        } @else {
+          O rendimento será somado ao cofrinho e ao saldo total da conta.
+        }
+      </p>
+
+      @if (erroMov()) {
+        <div class="alerta-erro">{{ erroMov() }}</div>
+      }
+
+      <form novalidate class="modal-form" (ngSubmit)="confirmarMovimentacao()">
+        <label>
+          <span>Valor (R$)</span>
+          <input type="number" step="0.01" min="0.01" [(ngModel)]="valorMov" name="valorMov" placeholder="0,00" required />
+        </label>
+        <label>
+          <span>Data</span>
+          <input type="date" [(ngModel)]="dataMov" name="dataMov" required />
+        </label>
+        <label>
+          <span>Observação (opcional)</span>
+          <input type="text" [(ngModel)]="obsMov" name="obsMov" placeholder="Ex: Reserva do mês" maxlength="200" />
+        </label>
+        <div class="modal-acoes">
+          <button type="button" class="btn-secundario" (click)="fecharMovimentacao()">Cancelar</button>
+          <button type="submit" class="btn-primario" [disabled]="salvandoMov()">
+            {{ salvandoMov() ? 'Salvando...' : 'Confirmar' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+@if (cofrinhoEdit(); as cof) {
+  <div class="modal-backdrop" (click)="cofrinhoEdit.set(null)">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-topo">
+        <h3>Editar cofrinho</h3>
+        <button type="button" class="btn-fechar" (click)="cofrinhoEdit.set(null)">×</button>
+      </div>
+      @if (erroEditCofrinho()) {
+        <div class="alerta-erro">{{ erroEditCofrinho() }}</div>
+      }
+      <form novalidate class="modal-form" (ngSubmit)="salvarEdicaoCofrinho()">
+        <label>
+          <span>Nome</span>
+          <input type="text" [(ngModel)]="editCofrinhoNome" name="editCofNome" required />
+        </label>
+        <label>
+          <span>Meta em R$ (opcional)</span>
+          <input type="number" step="0.01" min="0.01" [(ngModel)]="editCofrinhoMeta" name="editCofMeta" />
+        </label>
+        <label>
+          <span>Data da meta (opcional)</span>
+          <input type="date" [(ngModel)]="editCofrinhoDataMeta" name="editCofData" />
+        </label>
+        <div class="modal-acoes">
+          <button type="button" class="btn-secundario" (click)="cofrinhoEdit.set(null)">Cancelar</button>
+          <button type="submit" class="btn-primario">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+@if (cofrinhoHist(); as cof) {
+  <div class="modal-backdrop" (click)="cofrinhoHist.set(null)">
+    <div class="modal-card modal-largo" (click)="$event.stopPropagation()">
+      <div class="modal-topo">
+        <h3>Histórico — {{ cof.nome }}</h3>
+        <button type="button" class="btn-fechar" (click)="cofrinhoHist.set(null)">×</button>
+      </div>
+
+      @if (carregandoHist()) {
+        <p class="texto-secundario">Carregando...</p>
+      } @else if (historico().length > 0) {
+        <ul class="lista-hist">
+          @for (h of historico(); track h.id) {
+            <li>
+              <div>
+                <strong>{{ rotuloTipoMov(h.tipo) }}</strong>
+                <small class="texto-secundario">
+                  {{ h.data | date:'dd/MM/yyyy' }}
+                  @if (h.observacao) { · {{ h.observacao }} }
+                </small>
+              </div>
+              <div class="hist-dir">
+                <strong [class.verde]="h.tipo !== 'RESGATE'" [class.vermelho]="h.tipo === 'RESGATE'">
+                  {{ h.tipo === 'RESGATE' ? '-' : '+' }} {{ h.valor | currency:'BRL':'symbol':'1.2-2' }}
+                </strong>
+                <button type="button" class="btn-link perigo" (click)="estornarMov(h)">Estornar</button>
+              </div>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="texto-secundario">Nenhuma movimentação registrada neste cofrinho ainda.</p>
+      }
+    </div>
+  </div>
+}

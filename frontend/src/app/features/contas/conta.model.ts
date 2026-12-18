@@ -6,6 +6,8 @@ export interface Conta {
   tipo: TipoConta;
   saldoInicial: number;
   saldoAtual: number;
+  totalCofrinhos?: number;
+  saldoLivre?: number;
   incluirNoSaldoGeral: boolean;
   codigoBanco?: string | null;
   agencia?: string | null;

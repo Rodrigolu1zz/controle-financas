@@ -233,10 +233,10 @@
         </div>
         <ul class="lista-contas">
           @for (c of r.contas; track c.id) {
-            <li>
+            <li [routerLink]="['/contas', c.id]" style="cursor:pointer;" title="Abrir conta e cofrinhos">
               <div>
                 <strong>{{ c.nome }}</strong>
-                <small>{{ c.tipo }}</small>
+                <small>{{ c.tipo }} · Cofrinhos →</small>
               </div>
               <strong>{{ c.saldoAtual | currency:'BRL':'symbol':'1.2-2' }}</strong>
             </li>

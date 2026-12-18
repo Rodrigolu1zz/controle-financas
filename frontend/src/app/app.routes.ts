@@ -10,10 +10,12 @@ import { CartoesComponent } from './features/cartoes/cartoes.component';
 import { CategoriasComponent } from './features/categorias/categorias.component';
 import { RecorrenciasComponent } from './features/recorrencias/recorrencias.component';
 import { ImportacaoComponent } from './features/importacao/importacao.component';
+import { ContaDetalheComponent } from './features/contas/conta-detalhe.component';
 
 export const routes: Routes = [
   { path: 'login', component: AuthComponent },
   { path: '', component: DashboardComponent, canActivate: [authGuard] },
+  { path: 'contas/:id', component: ContaDetalheComponent, canActivate: [authGuard] },
   { path: 'extrato', component: ExtratoComponent, canActivate: [authGuard] },
   { path: 'importacao', component: ImportacaoComponent, canActivate: [authGuard] },
   { path: 'transferencias', component: TransferenciasComponent, canActivate: [authGuard] },

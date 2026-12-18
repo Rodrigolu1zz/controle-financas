@@ -1,5 +1,7 @@
 package com.financas.conta;
 
+import com.financas.cofrinho.CofrinhoRepository;
+import com.financas.cofrinho.TotalCofrinhoContaProjection;
 import com.financas.conta.dto.ContaRequest;
 import com.financas.conta.dto.ContaResponse;
 import com.financas.conta.dto.ContasResumoResponse;
@@ -17,9 +19,11 @@ import java.util.stream.Collectors;
 public class ContaService {
 
     private final ContaRepository contaRepository;
+    private final CofrinhoRepository cofrinhoRepository;
 
-    public ContaService(ContaRepository contaRepository) {
+    public ContaService(ContaRepository contaRepository, CofrinhoRepository cofrinhoRepository) {
         this.contaRepository = contaRepository;
+        this.cofrinhoRepository = cofrinhoRepository;
     }
 
     @Transactional(readOnly = true)
@@ -29,8 +33,15 @@ public class ContaService {
         Map<UUID, BigDecimal> saldosPorConta = contaRepository.buscarSaldosPorUsuario(usuarioId).stream()
                 .collect(Collectors.toMap(SaldoContaProjection::getContaId, SaldoContaProjection::getSaldoAtual));
 
+        Map<UUID, BigDecimal> cofrinhosPorConta = cofrinhoRepository.buscarTotaisPorConta(usuarioId).stream()
+                .collect(Collectors.toMap(TotalCofrinhoContaProjection::getContaId, TotalCofrinhoContaProjection::getTotal));
+
         List<ContaResponse> itens = contas.stream()
-                .map(c -> ContaResponse.de(c, saldosPorConta.getOrDefault(c.getId(), c.getSaldoInicial())))
+                .map(c -> ContaResponse.de(
+                        c,
+                        saldosPorConta.getOrDefault(c.getId(), c.getSaldoInicial()),
+                        cofrinhosPorConta.getOrDefault(c.getId(), BigDecimal.ZERO)
+                ))
                 .toList();
 
         BigDecimal saldoGeral = itens.stream()
@@ -51,7 +62,7 @@ public class ContaService {
                 normalizarOpcional(req.numeroConta())
         );
         Conta salva = contaRepository.save(conta);
-        return ContaResponse.de(salva, salva.getSaldoInicial());
+        return ContaResponse.de(salva, salva.getSaldoInicial(), BigDecimal.ZERO);
     }
 
     @Transactional
@@ -73,7 +84,9 @@ public class ContaService {
                 .findFirst()
                 .orElse(conta.getSaldoInicial());
 
-        return ContaResponse.de(conta, saldoAtual);
+        BigDecimal totalCofrinhos = cofrinhoRepository.somarCofrinhosDaConta(contaId);
+
+        return ContaResponse.de(conta, saldoAtual, totalCofrinhos);
     }
 
     @Transactional
