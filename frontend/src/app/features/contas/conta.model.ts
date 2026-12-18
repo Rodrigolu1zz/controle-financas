@@ -7,6 +7,9 @@ export interface Conta {
   saldoInicial: number;
   saldoAtual: number;
   incluirNoSaldoGeral: boolean;
+  codigoBanco?: string | null;
+  agencia?: string | null;
+  numeroConta?: string | null;
   ativa: boolean;
 }
 
@@ -20,4 +23,7 @@ export interface CriarContaRequest {
   tipo: TipoConta;
   saldoInicial: number;
   incluirNoSaldoGeral: boolean;
+  codigoBanco?: string | null;
+  agencia?: string | null;
+  numeroConta?: string | null;
 }

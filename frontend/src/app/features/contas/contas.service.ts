@@ -17,6 +17,10 @@ export class ContasService {
     return this.http.post<Conta>(this.apiUrl, payload);
   }
 
+  atualizar(id: string, payload: CriarContaRequest): Observable<Conta> {
+    return this.http.put<Conta>(`${this.apiUrl}/${id}`, payload);
+  }
+
   arquivar(id: string): Observable<void> {
     return this.http.patch<void>(`${this.apiUrl}/${id}/arquivar`, {});
   }

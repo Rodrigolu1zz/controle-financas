@@ -1,0 +1,214 @@
+<main class="container">
+  <header class="topo">
+    <div>
+      <h1>Importar Extrato</h1>
+      <p class="subtitulo">Envie arquivos OFX ou CSV do seu banco com detecção de duplicidades e categorização automática</p>
+    </div>
+    <button type="button" class="btn-secundario" (click)="mostrarVinculoBancario.set(!mostrarVinculoBancario())">
+      {{ mostrarVinculoBancario() ? 'Ocultar dados bancários' : 'Vincular dados bancários' }}
+    </button>
+  </header>
+
+  @if (erro()) {
+    <div class="alerta-erro">{{ erro() }}</div>
+  }
+
+  @if (sucessoVinculo()) {
+    <div class="alerta-sucesso">{{ sucessoVinculo() }}</div>
+  }
+
+  @if (mostrarVinculoBancario()) {
+    <section class="card-painel bloco-vinculo">
+      <div class="bloco-topo">
+        <div>
+          <h3>Dados bancários das suas contas</h3>
+          <p class="texto-secundario">Opcional: informe código do banco, agência e número da conta para o Fineasy identificar a conta automaticamente ao subir um arquivo OFX.</p>
+        </div>
+      </div>
+
+      <div class="lista-vinculos">
+        @for (c of contas(); track c.id) {
+          <div class="vinculo-item">
+            @if (contaEditandoId() === c.id) {
+              <div class="vinculo-form">
+                <strong>{{ c.nome }}</strong>
+                <div class="vinculo-inputs">
+                  <input type="text" [(ngModel)]="editCodigoBanco" placeholder="Cód. Banco (ex: 260)" maxlength="10" />
+                  <input type="text" [(ngModel)]="editAgencia" placeholder="Agência (ex: 0001)" maxlength="20" />
+                  <input type="text" [(ngModel)]="editNumeroConta" placeholder="Número da conta" maxlength="30" />
+                </div>
+                <div class="vinculo-acoes">
+                  <button type="button" class="btn-secundario" (click)="cancelarEdicaoVinculo()">Cancelar</button>
+                  <button type="button" class="btn-primario" [disabled]="salvandoVinculo()" (click)="salvarVinculo(c)">
+                    {{ salvandoVinculo() ? 'Salvando...' : 'Salvar' }}
+                  </button>
+                </div>
+              </div>
+            } @else {
+              <div class="vinculo-resumo">
+                <div>
+                  <strong>{{ c.nome }}</strong>
+                  <small class="texto-secundario">
+                    @if (c.codigoBanco || c.agencia || c.numeroConta) {
+                      Banco {{ c.codigoBanco || '—' }} · Ag {{ c.agencia || '—' }} · Conta {{ c.numeroConta || '—' }}
+                    } @else {
+                      Sem vínculo bancário configurado
+                    }
+                  </small>
+                </div>
+                <button type="button" class="btn-link" (click)="iniciarEdicaoVinculo(c)">Configurar</button>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </section>
+  }
+
+  @if (resultado(); as res) {
+    <section class="card-painel card-sucesso">
+      <h3>Importação concluída!</h3>
+      <p>
+        <strong>{{ res.importados }}</strong> lançamento(s) importado(s)
+        @if (res.ignoradosDuplicados > 0) {
+          · <strong>{{ res.ignoradosDuplicados }}</strong> duplicado(s) ignorado(s)
+        }
+        @if (res.regrasAprendidas > 0) {
+          · <strong>{{ res.regrasAprendidas }}</strong> regra(s) de categoria aprendida(s)
+        }
+      </p>
+      <div class="sucesso-acoes">
+        <a routerLink="/extrato" class="btn-primario">Ver no Extrato</a>
+        <a routerLink="/" class="btn-secundario">Ir para o Dashboard</a>
+      </div>
+    </section>
+  }
+
+  <section class="card-painel card-upload">
+    <div class="upload-area">
+      <div class="upload-icone">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+      </div>
+      <div>
+        <h3>Selecione um extrato bancário (.OFX ou .CSV)</h3>
+        <p class="texto-secundario">Você poderá revisar cada lançamento, ajustar categorias e desmarcar itens antes de salvar.</p>
+      </div>
+      <label class="btn-primario btn-upload">
+        {{ carregandoPreview() ? 'Lendo arquivo...' : 'Escolher arquivo' }}
+        <input type="file" accept=".ofx,.csv,text/csv,application/x-ofx" (change)="aoSelecionarArquivo($event)" hidden />
+      </label>
+    </div>
+
+    @if (arquivoSelecionado(); as arq) {
+      <div class="arquivo-chip">
+        <span>Arquivo selecionado: <strong>{{ arq.name }}</strong></span>
+      </div>
+    }
+  </section>
+
+  @if (preview(); as prev) {
+    <section class="card-painel card-preview">
+      <div class="preview-header">
+        <div>
+          <h3>Pré-visualização ({{ prev.formato }})</h3>
+          <p class="texto-secundario">
+            {{ prev.totalItens }} encontrado(s) ·
+            <strong>{{ prev.totalItens - prev.totalDuplicados }}</strong> novo(s) ·
+            <span class="texto-alerta">{{ prev.totalDuplicados }} duplicado(s)</span>
+            @if (prev.bancoDetectado || prev.agenciaDetectada || prev.contaDetectada) {
+              · Detectado no OFX: Banco {{ prev.bancoDetectado || '—' }} / Ag {{ prev.agenciaDetectada || '—' }} / Conta {{ prev.contaDetectada || '—' }}
+            }
+          </p>
+        </div>
+
+        <div class="preview-conta">
+          <label for="contaDestino">Conta de destino</label>
+          <select id="contaDestino" [(ngModel)]="contaDestinoId" (change)="aoTrocarContaDestino()">
+            <option value="">Selecione uma conta...</option>
+            @for (c of contas(); track c.id) {
+              <option [value]="c.id">{{ c.nome }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div class="preview-barra">
+        <div class="barra-esq">
+          <button type="button" class="btn-link" (click)="alternarTodos(true)">Marcar novos</button>
+          <span class="sep">·</span>
+          <button type="button" class="btn-link" (click)="alternarTodos(false)">Desmarcar todos</button>
+        </div>
+        <label class="checkbox-inline">
+          <input type="checkbox" [(ngModel)]="aprenderRegras" />
+          Aprender categorias ajustadas para próximas importações
+        </label>
+      </div>
+
+      <div class="tabela-wrapper">
+        <table class="tabela">
+          <thead>
+            <tr>
+              <th class="col-check"></th>
+              <th>Data</th>
+              <th>Descrição</th>
+              <th>Categoria</th>
+              <th class="direita">Valor</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (l of linhas(); track l.hashExterno) {
+              <tr [class.linha-duplicada]="l.duplicado">
+                <td class="col-check">
+                  <input type="checkbox" [(ngModel)]="l.selecionado" [disabled]="l.duplicado" />
+                </td>
+                <td class="texto-secundario">{{ l.data | date:'dd/MM/yyyy' }}</td>
+                <td>
+                  <input
+                    type="text"
+                    class="input-tabela"
+                    [(ngModel)]="l.descricaoEditada"
+                    [disabled]="l.duplicado"
+                  />
+                </td>
+                <td>
+                  <select class="select-tabela" [(ngModel)]="l.categoriaEditada" [disabled]="l.duplicado">
+                    @for (cat of opcoesCategoria(l); track cat) {
+                      <option [value]="cat">{{ cat }}</option>
+                    }
+                  </select>
+                </td>
+                <td class="direita" [class.entrada]="l.tipo === 'ENTRADA'" [class.saida]="l.tipo === 'SAIDA'">
+                  {{ l.tipo === 'ENTRADA' ? '+' : '-' }} {{ l.valor | currency:'BRL':'symbol':'1.2-2' }}
+                </td>
+                <td>
+                  @if (l.duplicado) {
+                    <span class="badge-dup">Já importado</span>
+                  } @else {
+                    <span class="badge-novo">Novo</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="preview-rodape">
+        <span class="texto-secundario"><strong>{{ qtdSelecionados() }}</strong> lançamento(s) selecionado(s)</span>
+        <button
+          type="button"
+          class="btn-primario"
+          [disabled]="confirmando() || qtdSelecionados() === 0 || !contaDestinoId"
+          (click)="confirmarImportacao()"
+        >
+          {{ confirmando() ? 'Importando...' : 'Importar ' + qtdSelecionados() + ' lançamento(s)' }}
+        </button>
+      </div>
+    </section>
+  }
+</main>

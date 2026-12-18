@@ -1,6 +1,7 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { ContasService } from '../contas/contas.service';
 import { Conta } from '../contas/conta.model';
 import { Movimentacao, MovimentacoesService, TipoMovimentacao } from './movimentacoes.service';
@@ -10,7 +11,7 @@ const MESES_CURTOS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'S
 @Component({
   selector: 'app-extrato',
   standalone: true,
-  imports: [CurrencyPipe, DatePipe, FormsModule],
+  imports: [CurrencyPipe, DatePipe, FormsModule, RouterLink],
   templateUrl: './extrato.component.html',
   styleUrl: './extrato.component.css'
 })
