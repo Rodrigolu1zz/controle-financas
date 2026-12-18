@@ -21,6 +21,7 @@
 }
 
 .tour-card {
+  box-sizing: border-box;
   position: fixed;
   max-height: calc(100vh - 32px);
   overflow-y: auto;

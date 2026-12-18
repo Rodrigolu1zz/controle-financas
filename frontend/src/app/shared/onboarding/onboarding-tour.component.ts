@@ -203,7 +203,7 @@ export class OnboardingTourComponent {
 
   private sincronizarPasso(): void {
     const passo = this.passos[this.indice()];
-    const ehMobile = window.innerWidth <= 900;
+    const ehMobile = document.documentElement.clientWidth <= 900;
 
     if (ehMobile) {
       this.abrirSidebar.emit(!!passo.noMenuLateral);
@@ -212,26 +212,29 @@ export class OnboardingTourComponent {
     setTimeout(() => {
       this.atualizarPosicao();
       requestAnimationFrame(() => this.atualizarPosicao());
-    }, ehMobile ? 220 : 30);
+    }, ehMobile ? 220 : 60);
   }
 
   atualizarPosicao(): void {
     if (!this.aberto()) return;
     const passo = this.passos[this.indice()];
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    const margem = 20;
-    const cardW = Math.min(390, vw - margem * 2);
-    const cardH = Math.min(this.tourCard?.nativeElement.offsetHeight || 340, vh - margem * 2);
+    const vw = document.documentElement.clientWidth;
+    const vh = document.documentElement.clientHeight;
+    const margem = 24;
+    const cardW = Math.min(380, vw - margem * 2);
 
-    const limitarTop = (y: number) => Math.max(margem, Math.min(y, vh - cardH - margem));
-    const limitarLeft = (x: number) => Math.max(margem, Math.min(x, vw - cardW - margem));
+    const cardRect = this.tourCard?.nativeElement.getBoundingClientRect();
+    const realW = cardRect && cardRect.width > 0 ? Math.min(cardRect.width, vw - margem * 2) : cardW;
+    const realH = cardRect && cardRect.height > 0 ? Math.min(cardRect.height, vh - margem * 2) : 340;
+
+    const limitarTop = (y: number) => Math.max(margem, Math.min(y, vh - realH - margem));
+    const limitarLeft = (x: number) => Math.max(margem, Math.min(x, vw - realW - margem));
 
     if (!passo.seletor) {
       this.alvoRect.set(null);
       this.cardEstilo.set({
-        top: `${limitarTop((vh - cardH) / 2)}px`,
-        left: `${limitarLeft((vw - cardW) / 2)}px`,
+        top: `${limitarTop((vh - realH) / 2)}px`,
+        left: `${limitarLeft((vw - realW) / 2)}px`,
         width: `${cardW}px`
       });
       return;
@@ -241,8 +244,8 @@ export class OnboardingTourComponent {
     if (!el) {
       this.alvoRect.set(null);
       this.cardEstilo.set({
-        top: `${limitarTop((vh - cardH) / 2)}px`,
-        left: `${limitarLeft((vw - cardW) / 2)}px`,
+        top: `${limitarTop((vh - realH) / 2)}px`,
+        left: `${limitarLeft((vw - realW) / 2)}px`,
         width: `${cardW}px`
       });
       return;
@@ -264,16 +267,16 @@ export class OnboardingTourComponent {
 
     if (passo.noMenuLateral && vw > 900) {
       left = limitarLeft(rect.left + rect.width + 18);
-      top = limitarTop(rect.top + rect.height / 2 - cardH / 2);
-    } else if (rect.top + rect.height + cardH + margem + 12 <= vh) {
+      top = limitarTop(rect.top + rect.height / 2 - realH / 2);
+    } else if (rect.top + rect.height + realH + margem + 12 <= vh) {
       top = limitarTop(rect.top + rect.height + 16);
-      left = limitarLeft(rect.left + rect.width / 2 - cardW / 2);
-    } else if (rect.top - cardH - margem - 12 >= 0) {
-      top = limitarTop(rect.top - cardH - 16);
-      left = limitarLeft(rect.left + rect.width / 2 - cardW / 2);
+      left = limitarLeft(rect.left + rect.width - realW);
+    } else if (rect.top - realH - margem - 12 >= 0) {
+      top = limitarTop(rect.top - realH - 16);
+      left = limitarLeft(rect.left + rect.width / 2 - realW / 2);
     } else {
-      top = limitarTop((vh - cardH) / 2);
-      left = limitarLeft((vw - cardW) / 2);
+      top = limitarTop((vh - realH) / 2);
+      left = limitarLeft((vw - realW) / 2);
     }
 
     this.cardEstilo.set({
