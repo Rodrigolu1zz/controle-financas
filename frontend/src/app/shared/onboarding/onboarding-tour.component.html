@@ -12,7 +12,7 @@
       <div class="tour-backdrop-cheio"></div>
     }
 
-    <section class="tour-card" [style]="cardEstilo()" role="dialog" aria-modal="true" aria-label="Manual interativo Fineasy">
+    <section #tourCard class="tour-card" [style]="cardEstilo()" role="dialog" aria-modal="true" aria-label="Manual interativo Fineasy">
       <div class="tour-topo">
         <span class="tour-etiqueta">{{ passoAtual().etiqueta }}</span>
         <span class="tour-contador">{{ indice() + 1 }} de {{ passos.length }}</span>

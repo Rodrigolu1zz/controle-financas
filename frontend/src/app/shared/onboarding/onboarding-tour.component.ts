@@ -1,4 +1,4 @@
-import { Component, computed, effect, input, output, signal, untracked } from '@angular/core';
+import { Component, ElementRef, ViewChild, computed, effect, input, output, signal, untracked } from '@angular/core';
 
 interface PassoTour {
   seletor?: string;
@@ -131,6 +131,8 @@ const PASSOS_TOUR: PassoTour[] = [
   }
 })
 export class OnboardingTourComponent {
+  @ViewChild('tourCard') tourCard?: ElementRef<HTMLElement>;
+
   aberto = input<boolean>(false);
   fechar = output<boolean>();
   abrirSidebar = output<boolean>();
@@ -207,7 +209,10 @@ export class OnboardingTourComponent {
       this.abrirSidebar.emit(!!passo.noMenuLateral);
     }
 
-    setTimeout(() => this.atualizarPosicao(), ehMobile ? 220 : 40);
+    setTimeout(() => {
+      this.atualizarPosicao();
+      requestAnimationFrame(() => this.atualizarPosicao());
+    }, ehMobile ? 220 : 30);
   }
 
   atualizarPosicao(): void {
@@ -215,14 +220,18 @@ export class OnboardingTourComponent {
     const passo = this.passos[this.indice()];
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    const cardW = Math.min(390, vw - 32);
-    const cardH = 270;
+    const margem = 20;
+    const cardW = Math.min(390, vw - margem * 2);
+    const cardH = Math.min(this.tourCard?.nativeElement.offsetHeight || 340, vh - margem * 2);
+
+    const limitarTop = (y: number) => Math.max(margem, Math.min(y, vh - cardH - margem));
+    const limitarLeft = (x: number) => Math.max(margem, Math.min(x, vw - cardW - margem));
 
     if (!passo.seletor) {
       this.alvoRect.set(null);
       this.cardEstilo.set({
-        top: `${Math.max(16, (vh - cardH) / 2)}px`,
-        left: `${Math.max(16, (vw - cardW) / 2)}px`,
+        top: `${limitarTop((vh - cardH) / 2)}px`,
+        left: `${limitarLeft((vw - cardW) / 2)}px`,
         width: `${cardW}px`
       });
       return;
@@ -232,8 +241,8 @@ export class OnboardingTourComponent {
     if (!el) {
       this.alvoRect.set(null);
       this.cardEstilo.set({
-        top: `${Math.max(16, (vh - cardH) / 2)}px`,
-        left: `${Math.max(16, (vw - cardW) / 2)}px`,
+        top: `${limitarTop((vh - cardH) / 2)}px`,
+        left: `${limitarLeft((vw - cardW) / 2)}px`,
         width: `${cardW}px`
       });
       return;
@@ -254,17 +263,17 @@ export class OnboardingTourComponent {
     let left: number;
 
     if (passo.noMenuLateral && vw > 900) {
-      left = rect.left + rect.width + 18;
-      top = Math.min(Math.max(16, rect.top - 12), vh - cardH - 16);
-    } else if (rect.top + rect.height + cardH + 24 <= vh) {
-      top = rect.top + rect.height + 16;
-      left = Math.min(Math.max(16, rect.left + rect.width / 2 - cardW / 2), vw - cardW - 16);
-    } else if (rect.top - cardH - 24 >= 0) {
-      top = rect.top - cardH - 16;
-      left = Math.min(Math.max(16, rect.left + rect.width / 2 - cardW / 2), vw - cardW - 16);
+      left = limitarLeft(rect.left + rect.width + 18);
+      top = limitarTop(rect.top + rect.height / 2 - cardH / 2);
+    } else if (rect.top + rect.height + cardH + margem + 12 <= vh) {
+      top = limitarTop(rect.top + rect.height + 16);
+      left = limitarLeft(rect.left + rect.width / 2 - cardW / 2);
+    } else if (rect.top - cardH - margem - 12 >= 0) {
+      top = limitarTop(rect.top - cardH - 16);
+      left = limitarLeft(rect.left + rect.width / 2 - cardW / 2);
     } else {
-      top = Math.max(16, vh - cardH - 20);
-      left = Math.max(16, (vw - cardW) / 2);
+      top = limitarTop((vh - cardH) / 2);
+      left = limitarLeft((vw - cardW) / 2);
     }
 
     this.cardEstilo.set({
