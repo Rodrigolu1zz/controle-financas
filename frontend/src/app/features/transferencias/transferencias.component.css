@@ -291,3 +291,6 @@
   margin-bottom: 16px;
   font-size: 0.9rem;
 }
+
+
+.card-form select, .card-form input { min-height: 44px; box-sizing: border-box; }

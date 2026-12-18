@@ -33,6 +33,7 @@
       <div>
         <label>Conta de destino</label>
         <select [(ngModel)]="contaDestinoId" name="destino" required>
+          <option value="">Selecione uma conta</option>
           @for (c of contas(); track c.id) {
             <option [value]="c.id">{{ c.nome }} ({{ c.saldoAtual | currency:'BRL':'symbol':'1.2-2' }})</option>
           }
