@@ -1,4 +1,4 @@
-import { Component, computed, effect, input, output, signal } from '@angular/core';
+import { Component, computed, effect, input, output, signal, untracked } from '@angular/core';
 
 interface PassoTour {
   seletor?: string;
@@ -147,12 +147,15 @@ export class OnboardingTourComponent {
 
   constructor() {
     effect(() => {
-      if (this.aberto()) {
-        this.indice.set(0);
-        this.sincronizarPasso();
-      } else {
-        this.alvoRect.set(null);
-      }
+      const estaAberto = this.aberto();
+      untracked(() => {
+        if (estaAberto) {
+          this.indice.set(0);
+          this.sincronizarPasso();
+        } else {
+          this.alvoRect.set(null);
+        }
+      });
     });
   }
 
