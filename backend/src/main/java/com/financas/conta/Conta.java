@@ -33,6 +33,15 @@ public class Conta {
     @Column(name = "incluir_no_saldo_geral", nullable = false)
     private boolean incluirNoSaldoGeral = true;
 
+    @Column(name = "codigo_banco", length = 10)
+    private String codigoBanco;
+
+    @Column(length = 20)
+    private String agencia;
+
+    @Column(name = "numero_conta", length = 30)
+    private String numeroConta;
+
     @Column(nullable = false)
     private boolean ativa = true;
 
@@ -57,6 +66,12 @@ public class Conta {
         this.incluirNoSaldoGeral = incluirNoSaldoGeral;
     }
 
+    public void atualizarDadosBancarios(String codigoBanco, String agencia, String numeroConta) {
+        this.codigoBanco = codigoBanco;
+        this.agencia = agencia;
+        this.numeroConta = numeroConta;
+    }
+
     public void arquivar() {
         this.ativa = false;
     }
@@ -67,6 +82,9 @@ public class Conta {
     public TipoConta getTipo() { return tipo; }
     public BigDecimal getSaldoInicial() { return saldoInicial; }
     public boolean isIncluirNoSaldoGeral() { return incluirNoSaldoGeral; }
+    public String getCodigoBanco() { return codigoBanco; }
+    public String getAgencia() { return agencia; }
+    public String getNumeroConta() { return numeroConta; }
     public boolean isAtiva() { return ativa; }
     public OffsetDateTime getCriadoEm() { return criadoEm; }
 }

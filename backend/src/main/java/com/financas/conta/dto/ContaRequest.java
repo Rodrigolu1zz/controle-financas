@@ -17,5 +17,14 @@ public record ContaRequest(
 
         BigDecimal saldoInicial,
 
-        Boolean incluirNoSaldoGeral
+        Boolean incluirNoSaldoGeral,
+
+        @Size(max = 10)
+        String codigoBanco,
+
+        @Size(max = 20)
+        String agencia,
+
+        @Size(max = 30)
+        String numeroConta
 ) {}

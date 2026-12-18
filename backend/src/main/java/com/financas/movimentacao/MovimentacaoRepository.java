@@ -7,6 +7,7 @@ import org.springframework.data.repository.query.Param;
 import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 public interface MovimentacaoRepository extends JpaRepository<Movimentacao, UUID> {
@@ -32,4 +33,7 @@ public interface MovimentacaoRepository extends JpaRepository<Movimentacao, UUID
 
     @Query("SELECT COALESCE(SUM(m.valor), 0) FROM Movimentacao m WHERE m.faturaId IN :faturaIds")
     BigDecimal somarValorPorFaturas(@Param("faturaIds") Collection<UUID> faturaIds);
+
+    @Query("SELECT m.hashExterno FROM Movimentacao m WHERE m.contaId = :contaId AND m.hashExterno IN :hashes")
+    Set<String> buscarHashesExistentes(@Param("contaId") UUID contaId, @Param("hashes") Collection<String> hashes);
 }

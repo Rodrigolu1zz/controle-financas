@@ -46,6 +46,9 @@ public class Movimentacao {
     @Column(name = "transferencia_id")
     private UUID transferenciaId;
 
+    @Column(name = "hash_externo", length = 120)
+    private String hashExterno;
+
     @Column(name = "criado_em", nullable = false, updatable = false)
     private OffsetDateTime criadoEm;
 
@@ -88,6 +91,10 @@ public class Movimentacao {
         return mov;
     }
 
+    public void definirHashExterno(String hashExterno) {
+        this.hashExterno = hashExterno;
+    }
+
     public String getOrigem() {
         if (transferenciaId != null) return "TRANSFERENCIA";
         if (despesaId != null) return "DESPESA";
@@ -106,5 +113,6 @@ public class Movimentacao {
     public UUID getReceitaId() { return receitaId; }
     public UUID getFaturaId() { return faturaId; }
     public UUID getTransferenciaId() { return transferenciaId; }
+    public String getHashExterno() { return hashExterno; }
     public OffsetDateTime getCriadoEm() { return criadoEm; }
 }

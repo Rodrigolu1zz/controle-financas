@@ -13,6 +13,9 @@ public record ContaResponse(
         BigDecimal saldoInicial,
         BigDecimal saldoAtual,
         boolean incluirNoSaldoGeral,
+        String codigoBanco,
+        String agencia,
+        String numeroConta,
         boolean ativa
 ) {
     public static ContaResponse de(Conta conta, BigDecimal saldoAtual) {
@@ -23,6 +26,9 @@ public record ContaResponse(
                 conta.getSaldoInicial(),
                 saldoAtual,
                 conta.isIncluirNoSaldoGeral(),
+                conta.getCodigoBanco(),
+                conta.getAgencia(),
+                conta.getNumeroConta(),
                 conta.isAtiva()
         );
     }

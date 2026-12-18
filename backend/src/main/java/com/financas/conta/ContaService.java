@@ -45,6 +45,11 @@ public class ContaService {
     public ContaResponse criar(UUID usuarioId, ContaRequest req) {
         boolean incluir = req.incluirNoSaldoGeral() == null || req.incluirNoSaldoGeral();
         Conta conta = new Conta(usuarioId, req.nome().trim(), req.tipo(), req.saldoInicial(), incluir);
+        conta.atualizarDadosBancarios(
+                normalizarOpcional(req.codigoBanco()),
+                normalizarOpcional(req.agencia()),
+                normalizarOpcional(req.numeroConta())
+        );
         Conta salva = contaRepository.save(conta);
         return ContaResponse.de(salva, salva.getSaldoInicial());
     }
@@ -56,6 +61,11 @@ public class ContaService {
 
         boolean incluir = req.incluirNoSaldoGeral() != null ? req.incluirNoSaldoGeral() : conta.isIncluirNoSaldoGeral();
         conta.atualizar(req.nome().trim(), req.tipo(), incluir);
+        conta.atualizarDadosBancarios(
+                normalizarOpcional(req.codigoBanco()),
+                normalizarOpcional(req.agencia()),
+                normalizarOpcional(req.numeroConta())
+        );
 
         BigDecimal saldoAtual = contaRepository.buscarSaldosPorUsuario(usuarioId).stream()
                 .filter(s -> s.getContaId().equals(contaId))
@@ -71,5 +81,11 @@ public class ContaService {
         Conta conta = contaRepository.findByIdAndUsuarioId(contaId, usuarioId)
                 .orElseThrow(() -> new EntityNotFoundException("Conta não encontrada"));
         conta.arquivar();
+    }
+
+    private String normalizarOpcional(String valor) {
+        if (valor == null) return null;
+        String limpo = valor.trim();
+        return limpo.isEmpty() ? null : limpo;
     }
 }
