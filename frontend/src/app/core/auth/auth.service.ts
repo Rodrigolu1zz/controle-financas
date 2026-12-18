@@ -9,6 +9,7 @@ export interface AuthResponse {
   usuarioId: string;
   nome: string;
   email: string;
+  tutorialConcluido?: boolean;
 }
 
 const STORAGE_KEY = 'financas_auth';
@@ -38,6 +39,14 @@ export class AuthService {
 
   alterarSenha(senhaAtual: string, novaSenha: string): Observable<void> {
     return this.http.patch<void>(`${this.apiUrl}/senha`, { senhaAtual, novaSenha });
+  }
+
+  marcarTutorialConcluido(): Observable<void> {
+    const atual = this._sessao();
+    if (atual) {
+      this.salvarSessao({ ...atual, tutorialConcluido: true });
+    }
+    return this.http.patch<void>(`${this.apiUrl}/tutorial-concluido`, {});
   }
 
   getToken(): string | null {

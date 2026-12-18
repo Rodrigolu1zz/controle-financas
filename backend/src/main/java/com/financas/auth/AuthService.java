@@ -81,6 +81,14 @@ public class AuthService {
         usuarioRepository.save(usuario);
     }
 
+    @Transactional
+    public void marcarTutorialConcluido(UUID usuarioId) {
+        Usuario usuario = usuarioRepository.findById(usuarioId)
+                .orElseThrow(() -> new RegraDeNegocioException("Usuário não encontrado"));
+        usuario.marcarTutorialConcluido();
+        usuarioRepository.save(usuario);
+    }
+
     private AuthResponse responderComToken(Usuario usuario) {
         Instant agora = Instant.now();
         JwtClaimsSet claims = JwtClaimsSet.builder()
@@ -94,6 +102,12 @@ public class AuthService {
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
         String token = jwtEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
 
-        return new AuthResponse(token, usuario.getId(), usuario.getNome(), usuario.getEmail());
+        return new AuthResponse(
+                token,
+                usuario.getId(),
+                usuario.getNome(),
+                usuario.getEmail(),
+                usuario.isTutorialConcluido()
+        );
     }
 }

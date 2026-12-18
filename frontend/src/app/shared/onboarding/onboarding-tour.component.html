@@ -1,0 +1,45 @@
+@if (aberto()) {
+  <div class="tour-overlay" (click)="$event.stopPropagation()">
+    @if (alvoRect(); as rect) {
+      <div
+        class="tour-spotlight"
+        [style.top.px]="rect.top"
+        [style.left.px]="rect.left"
+        [style.width.px]="rect.width"
+        [style.height.px]="rect.height"
+      ></div>
+    } @else {
+      <div class="tour-backdrop-cheio"></div>
+    }
+
+    <section class="tour-card" [style]="cardEstilo()" role="dialog" aria-modal="true" aria-label="Manual interativo Fineasy">
+      <div class="tour-topo">
+        <span class="tour-etiqueta">{{ passoAtual().etiqueta }}</span>
+        <span class="tour-contador">{{ indice() + 1 }} de {{ passos.length }}</span>
+      </div>
+
+      <div class="tour-barra-bg">
+        <div class="tour-barra-fill" [style.width.%]="progresso()"></div>
+      </div>
+
+      <h3>{{ passoAtual().titulo }}</h3>
+      <p class="tour-descricao">{{ passoAtual().descricao }}</p>
+
+      <div class="tour-dica">
+        <strong>Dica:</strong> {{ passoAtual().dica }}
+      </div>
+
+      <div class="tour-acoes">
+        <button type="button" class="tour-btn-pular" (click)="pular()">Pular</button>
+        <div class="tour-nav-btns">
+          @if (!ehPrimeiro()) {
+            <button type="button" class="tour-btn-sec" (click)="anterior()">Anterior</button>
+          }
+          <button type="button" class="tour-btn-pri" (click)="proximo()">
+            {{ ehUltimo() ? 'Começar a usar' : 'Próximo →' }}
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+}

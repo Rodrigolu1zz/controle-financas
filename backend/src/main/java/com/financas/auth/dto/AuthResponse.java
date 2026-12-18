@@ -6,5 +6,6 @@ public record AuthResponse(
         String token,
         UUID usuarioId,
         String nome,
-        String email
+        String email,
+        boolean tutorialConcluido
 ) {}

@@ -40,4 +40,10 @@ public class AuthController {
             @Valid @RequestBody AlterarSenhaRequest request) {
         authService.alterarSenha(UUID.fromString(jwt.getSubject()), request);
     }
+
+    @PatchMapping("/tutorial-concluido")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void marcarTutorialConcluido(@AuthenticationPrincipal Jwt jwt) {
+        authService.marcarTutorialConcluido(UUID.fromString(jwt.getSubject()));
+    }
 }

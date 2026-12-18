@@ -7,11 +7,12 @@ import { AuthService } from './core/auth/auth.service';
 import { ThemeService } from './core/theme/theme.service';
 import { SaldoSyncService } from './core/saldo/saldo-sync.service';
 import { ContasService } from './features/contas/contas.service';
+import { OnboardingTourComponent } from './shared/onboarding/onboarding-tour.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, CurrencyPipe, FormsModule],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, CurrencyPipe, FormsModule, OnboardingTourComponent],
   templateUrl: './app.html',
   styleUrl: './app.css',
   host: {
@@ -38,6 +39,9 @@ export class App {
   menuPerfilAberto = signal(false);
   menuNotificacoesAberto = signal(false);
 
+  tourAberto = signal(false);
+  private tourJaDisparadoParaUsuario = signal<string | null>(null);
+
   modalSenhaAberto = signal(false);
   senhaAtual = '';
   novaSenha = '';
@@ -62,8 +66,35 @@ export class App {
         this.saldoTopo.set(null);
         this.fecharMenus();
         this.fecharSidebarMobile();
+        this.tourAberto.set(false);
       }
     });
+
+    effect(() => {
+      const sessao = this.auth.sessao();
+      if (
+        this.mostrarShell() &&
+        sessao &&
+        sessao.tutorialConcluido === false &&
+        this.tourJaDisparadoParaUsuario() !== sessao.usuarioId
+      ) {
+        this.tourJaDisparadoParaUsuario.set(sessao.usuarioId);
+        setTimeout(() => this.tourAberto.set(true), 450);
+      }
+    });
+  }
+
+  abrirTour(): void {
+    this.fecharMenus();
+    this.tourAberto.set(true);
+  }
+
+  finalizarTour(concluir: boolean): void {
+    this.tourAberto.set(false);
+    this.fecharSidebarMobile();
+    if (concluir && this.auth.sessao()?.tutorialConcluido === false) {
+      this.auth.marcarTutorialConcluido().subscribe({ error: () => {} });
+    }
   }
 
   iniciais(): string {
@@ -161,6 +192,7 @@ export class App {
   sair(): void {
     this.fecharMenus();
     this.fecharSidebarMobile();
+    this.tourJaDisparadoParaUsuario.set(null);
     this.auth.sair();
   }
 }

@@ -22,6 +22,9 @@ public class Usuario {
     @Column(name = "senha_hash", nullable = false, length = 255)
     private String senhaHash;
 
+    @Column(name = "tutorial_concluido", nullable = false)
+    private boolean tutorialConcluido = false;
+
     @Column(name = "criado_em", nullable = false, updatable = false)
     private OffsetDateTime criadoEm;
 
@@ -31,6 +34,7 @@ public class Usuario {
         this.nome = nome;
         this.email = email.toLowerCase().trim();
         this.senhaHash = senhaHash;
+        this.tutorialConcluido = false;
         this.criadoEm = OffsetDateTime.now();
     }
 
@@ -38,9 +42,13 @@ public class Usuario {
         this.senhaHash = senhaHash;
     }
 
+    public void marcarTutorialConcluido() {
+        this.tutorialConcluido = true;
+    }
 
     public UUID getId() { return id; }
     public String getNome() { return nome; }
     public String getEmail() { return email; }
     public String getSenhaHash() { return senhaHash; }
+    public boolean isTutorialConcluido() { return tutorialConcluido; }
 }
