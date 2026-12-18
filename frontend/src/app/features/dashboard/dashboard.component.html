@@ -17,13 +17,16 @@
     <form class="card-form" (ngSubmit)="criarConta()">
       <h3>Cadastrar nova conta</h3>
       <div class="form-grid">
-        <input type="text" [(ngModel)]="novoNome" name="nome" placeholder="Nome (ex: Poupança)" required />
+        <input type="text" [(ngModel)]="novoNome" name="nome" placeholder="Nome (ex: Nubank, Itaú)" required />
         <select [(ngModel)]="novoTipo" name="tipo">
           @for (t of tiposConta; track t) {
             <option [value]="t">{{ t }}</option>
           }
         </select>
         <input type="number" step="0.01" [(ngModel)]="novoSaldoInicial" name="saldoInicial" placeholder="Saldo inicial" />
+        <input type="text" [(ngModel)]="novoCodigoBanco" name="codigoBanco" placeholder="Cód. Banco (opcional, ex: 260)" maxlength="10" />
+        <input type="text" [(ngModel)]="novaAgencia" name="agencia" placeholder="Agência (opcional, ex: 0001)" maxlength="20" />
+        <input type="text" [(ngModel)]="novoNumeroConta" name="numeroConta" placeholder="Número da conta (opcional)" maxlength="30" />
         <label class="checkbox-label">
           <input type="checkbox" [(ngModel)]="incluirNoSaldoGeral" name="incluir" />
           Incluir no saldo geral

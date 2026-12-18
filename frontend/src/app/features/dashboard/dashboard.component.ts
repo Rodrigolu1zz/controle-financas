@@ -44,6 +44,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
   novoTipo: TipoConta = 'CORRENTE';
   novoSaldoInicial = 0;
   incluirNoSaldoGeral = true;
+  novoCodigoBanco = '';
+  novaAgencia = '';
+  novoNumeroConta = '';
   readonly tiposConta: TipoConta[] = ['CORRENTE', 'POUPANCA', 'CARTEIRA', 'INVESTIMENTO', 'OUTRA'];
 
   readonly coresCategorias = ['#102A43', '#2563EB', '#3B82F6', '#60A5FA', '#93C5FD', '#CBD5E1'];
@@ -100,11 +103,17 @@ export class DashboardComponent implements OnInit, OnDestroy {
       nome: this.novoNome.trim(),
       tipo: this.novoTipo,
       saldoInicial: Number(this.novoSaldoInicial) || 0,
-      incluirNoSaldoGeral: this.incluirNoSaldoGeral
+      incluirNoSaldoGeral: this.incluirNoSaldoGeral,
+      codigoBanco: this.novoCodigoBanco.trim() || null,
+      agencia: this.novaAgencia.trim() || null,
+      numeroConta: this.novoNumeroConta.trim() || null
     }).subscribe({
       next: () => {
         this.novoNome = '';
         this.novoSaldoInicial = 0;
+        this.novoCodigoBanco = '';
+        this.novaAgencia = '';
+        this.novoNumeroConta = '';
         this.mostrarFormulario.set(false);
         this.carregarDados();
       },
