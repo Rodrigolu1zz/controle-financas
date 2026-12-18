@@ -17,7 +17,7 @@
   }
 
   @if (mostrarForm()) {
-    <form class="card-form" (ngSubmit)="criar()">
+    <form novalidate class="card-form" (ngSubmit)="criar()">
       <div class="card-form-topo">
         <span class="icone-titulo" [class.tipo-saida]="tipoForm === 'DESPESA'" [class.tipo-entrada]="tipoForm === 'RECEITA'">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
@@ -147,7 +147,7 @@
           <div class="alerta-erro">{{ erroEdicao() }}</div>
         }
 
-        <form class="modal-edicao-form" (ngSubmit)="salvarEdicao()">
+        <form novalidate class="modal-edicao-form" (ngSubmit)="salvarEdicao()">
           <label>
             <span>Descrição</span>
             <input type="text" name="editDescricao" [(ngModel)]="editDescricao" required />

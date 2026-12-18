@@ -127,7 +127,21 @@ export class DespesasComponent implements OnInit {
   }
 
   criar(): void {
-    if (!this.descricao.trim() || !this.categoria.trim() || !this.valorTotal || this.valorTotal <= 0) return;
+    this.erro.set(null);
+    const faltando: string[] = [];
+    if (!this.descricao.trim()) faltando.push('Descrição');
+    if (!this.categoria.trim()) faltando.push('Categoria');
+    if (!this.valorTotal || this.valorTotal <= 0) faltando.push('Valor total (maior que zero)');
+    if (!this.dataVencimento) faltando.push('Data de vencimento');
+
+    if (faltando.length > 0) {
+      this.erro.set(
+        faltando.length === 1
+          ? `Preencha o campo obrigatório: ${faltando[0]}.`
+          : `Preencha os campos obrigatórios: ${faltando.join(', ')}.`
+      );
+      return;
+    }
 
     this.despesasService.criar({
       descricao: this.descricao.trim(),
@@ -168,7 +182,19 @@ export class DespesasComponent implements OnInit {
 
   salvarEdicao(): void {
     const despesa = this.despesaEditando();
-    if (!despesa || !this.editDescricao.trim() || !this.editCategoria.trim() || !this.editValorTotal || this.editValorTotal <= 0) {
+    if (!despesa) return;
+    const faltando: string[] = [];
+    if (!this.editDescricao.trim()) faltando.push('Descrição');
+    if (!this.editCategoria.trim()) faltando.push('Categoria');
+    if (!this.editValorTotal || this.editValorTotal <= 0) faltando.push('Valor total (maior que zero)');
+    if (!this.editDataVencimento) faltando.push('Data de vencimento');
+
+    if (faltando.length > 0) {
+      this.erroEdicao.set(
+        faltando.length === 1
+          ? `Preencha o campo obrigatório: ${faltando[0]}.`
+          : `Preencha os campos obrigatórios: ${faltando.join(', ')}.`
+      );
       return;
     }
 

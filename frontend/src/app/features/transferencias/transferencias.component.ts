@@ -49,7 +49,25 @@ export class TransferenciasComponent implements OnInit {
     this.erro.set(null);
     this.sucesso.set(null);
 
-    if (!this.contaOrigemId || !this.contaDestinoId || !this.valor || this.valor <= 0) return;
+    const faltando: string[] = [];
+    if (!this.contaOrigemId) faltando.push('Conta de origem');
+    if (!this.contaDestinoId) faltando.push('Conta de destino');
+    if (!this.valor || this.valor <= 0) faltando.push('Valor (maior que zero)');
+    if (!this.data) faltando.push('Data');
+
+    if (faltando.length > 0) {
+      this.erro.set(
+        faltando.length === 1
+          ? `Preencha o campo obrigatório: ${faltando[0]}.`
+          : `Preencha os campos obrigatórios: ${faltando.join(', ')}.`
+      );
+      return;
+    }
+
+    if (this.contaOrigemId === this.contaDestinoId) {
+      this.erro.set('A conta de destino deve ser diferente da conta de origem.');
+      return;
+    }
 
     this.transfService.executar({
       contaOrigemId: this.contaOrigemId,

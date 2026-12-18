@@ -14,7 +14,7 @@
   }
 
   @if (mostrarFormulario()) {
-    <form class="card-form" (ngSubmit)="criarConta()">
+    <form novalidate class="card-form" (ngSubmit)="criarConta()">
       <h3>Cadastrar nova conta</h3>
       <div class="form-grid">
         <input type="text" [(ngModel)]="novoNome" name="nome" placeholder="Nome (ex: Nubank, Itaú)" required />

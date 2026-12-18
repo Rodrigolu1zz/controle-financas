@@ -106,7 +106,20 @@ export class ExtratoComponent implements OnInit {
   }
 
   registrar(): void {
-    if (!this.novaContaId || !this.novoValor || this.novoValor <= 0) return;
+    this.erro.set(null);
+    const faltando: string[] = [];
+    if (!this.novaContaId) faltando.push('Conta');
+    if (!this.novoValor || this.novoValor <= 0) faltando.push('Valor (maior que zero)');
+    if (!this.novaData) faltando.push('Data');
+
+    if (faltando.length > 0) {
+      this.erro.set(
+        faltando.length === 1
+          ? `Preencha o campo obrigatório: ${faltando[0]}.`
+          : `Preencha os campos obrigatórios: ${faltando.join(', ')}.`
+      );
+      return;
+    }
 
     this.movService.registrarAvulsa({
       contaId: this.novaContaId,

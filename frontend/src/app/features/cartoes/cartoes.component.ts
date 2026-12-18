@@ -116,12 +116,19 @@ export class CartoesComponent implements OnInit {
   }
 
   criarCartao(): void {
-    if (
-      !this.nomeCartao.trim() ||
-      !this.limiteTotal || this.limiteTotal <= 0 ||
-      !this.diaFechamento ||
-      !this.diaVencimento
-    ) {
+    this.erro.set(null);
+    const faltando: string[] = [];
+    if (!this.nomeCartao.trim()) faltando.push('Nome do cartão');
+    if (!this.limiteTotal || this.limiteTotal <= 0) faltando.push('Limite total (maior que zero)');
+    if (!this.diaFechamento || this.diaFechamento < 1 || this.diaFechamento > 31) faltando.push('Dia de fechamento (1 a 31)');
+    if (!this.diaVencimento || this.diaVencimento < 1 || this.diaVencimento > 31) faltando.push('Dia de vencimento (1 a 31)');
+
+    if (faltando.length > 0) {
+      this.erro.set(
+        faltando.length === 1
+          ? `Preencha o campo obrigatório: ${faltando[0]}.`
+          : `Preencha os campos obrigatórios: ${faltando.join(', ')}.`
+      );
       return;
     }
     this.erro.set(null);
@@ -146,7 +153,24 @@ export class CartoesComponent implements OnInit {
 
   lancarCompra(): void {
     const cartao = this.cartaoSelecionado();
-    if (!cartao || !this.descCompra.trim() || !this.catCompra.trim() || !this.valorCompra || this.valorCompra <= 0) return;
+    if (!cartao) {
+      this.erro.set('Selecione um cartão antes de lançar a compra.');
+      return;
+    }
+    const faltando: string[] = [];
+    if (!this.descCompra.trim()) faltando.push('Descrição');
+    if (!this.catCompra.trim()) faltando.push('Categoria');
+    if (!this.valorCompra || this.valorCompra <= 0) faltando.push('Valor da compra (maior que zero)');
+    if (!this.dataCompra) faltando.push('Data da compra');
+
+    if (faltando.length > 0) {
+      this.erro.set(
+        faltando.length === 1
+          ? `Preencha o campo obrigatório: ${faltando[0]}.`
+          : `Preencha os campos obrigatórios: ${faltando.join(', ')}.`
+      );
+      return;
+    }
     this.erro.set(null);
 
     this.cartoesService.lancarCompra(cartao.id, {

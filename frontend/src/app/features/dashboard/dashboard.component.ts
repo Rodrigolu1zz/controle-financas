@@ -98,7 +98,19 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   criarConta(): void {
-    if (!this.novoNome.trim()) return;
+    this.erro.set(null);
+    const faltando: string[] = [];
+    if (!this.novoNome.trim()) faltando.push('Nome da conta');
+    if (!this.novoTipo) faltando.push('Tipo da conta');
+
+    if (faltando.length > 0) {
+      this.erro.set(
+        faltando.length === 1
+          ? `Preencha o campo obrigatório: ${faltando[0]}.`
+          : `Preencha os campos obrigatórios: ${faltando.join(', ')}.`
+      );
+      return;
+    }
     this.contasService.criar({
       nome: this.novoNome.trim(),
       tipo: this.novoTipo,

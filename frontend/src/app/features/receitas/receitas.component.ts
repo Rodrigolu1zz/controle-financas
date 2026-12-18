@@ -126,7 +126,21 @@ export class ReceitasComponent implements OnInit {
   }
 
   criar(): void {
-    if (!this.descricao.trim() || !this.categoria.trim() || !this.valorPrevisto || this.valorPrevisto <= 0) return;
+    this.erro.set(null);
+    const faltando: string[] = [];
+    if (!this.descricao.trim()) faltando.push('Descrição');
+    if (!this.categoria.trim()) faltando.push('Categoria');
+    if (!this.valorPrevisto || this.valorPrevisto <= 0) faltando.push('Valor previsto (maior que zero)');
+    if (!this.dataPrevista) faltando.push('Data prevista');
+
+    if (faltando.length > 0) {
+      this.erro.set(
+        faltando.length === 1
+          ? `Preencha o campo obrigatório: ${faltando[0]}.`
+          : `Preencha os campos obrigatórios: ${faltando.join(', ')}.`
+      );
+      return;
+    }
 
     this.receitasService.criar({
       descricao: this.descricao.trim(),
@@ -167,7 +181,19 @@ export class ReceitasComponent implements OnInit {
 
   salvarEdicao(): void {
     const receita = this.receitaEditando();
-    if (!receita || !this.editDescricao.trim() || !this.editCategoria.trim() || !this.editValorPrevisto || this.editValorPrevisto <= 0) {
+    if (!receita) return;
+    const faltando: string[] = [];
+    if (!this.editDescricao.trim()) faltando.push('Descrição');
+    if (!this.editCategoria.trim()) faltando.push('Categoria');
+    if (!this.editValorPrevisto || this.editValorPrevisto <= 0) faltando.push('Valor previsto (maior que zero)');
+    if (!this.editDataPrevista) faltando.push('Data prevista');
+
+    if (faltando.length > 0) {
+      this.erroEdicao.set(
+        faltando.length === 1
+          ? `Preencha o campo obrigatório: ${faltando[0]}.`
+          : `Preencha os campos obrigatórios: ${faltando.join(', ')}.`
+      );
       return;
     }
 
