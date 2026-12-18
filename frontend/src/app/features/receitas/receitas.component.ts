@@ -73,7 +73,7 @@ export class ReceitasComponent implements OnInit {
 
   receitasFiltradas = computed(() => {
     const filtro = this.filtroStatus();
-    if (filtro === 'TODOS') return this.receitas();
+    if (filtro === 'TODOS') return this.receitas().filter(r => r.status !== 'CANCELADA');
     return this.receitas().filter(r => r.status === filtro);
   });
 

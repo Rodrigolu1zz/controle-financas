@@ -74,7 +74,7 @@ export class DespesasComponent implements OnInit {
 
   despesasFiltradas = computed(() => {
     const filtro = this.filtroStatus();
-    if (filtro === 'TODOS') return this.despesas();
+    if (filtro === 'TODOS') return this.despesas().filter(d => d.status !== 'CANCELADA');
     return this.despesas().filter(d => d.status === filtro);
   });
 
