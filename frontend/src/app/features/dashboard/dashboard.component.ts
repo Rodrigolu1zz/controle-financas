@@ -7,7 +7,7 @@ import { AuthService } from '../../core/auth/auth.service';
 import { ContasService } from '../contas/contas.service';
 import { TipoConta } from '../contas/conta.model';
 import { OrcamentoAcompanhamento, OrcamentosService } from '../orcamentos/orcamentos.service';
-import { DashboardResumo, DashboardService } from './dashboard.service';
+import { DashboardInsight, DashboardPrevisao, DashboardResumo, DashboardService } from './dashboard.service';
 
 Chart.register(...registerables);
 
@@ -31,6 +31,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
   private chartCategorias?: Chart;
 
   resumo = signal<DashboardResumo | null>(null);
+  previsao = signal<DashboardPrevisao | null>(null);
+  insights = signal<DashboardInsight[]>([]);
   orcamentos = signal<OrcamentoAcompanhamento[]>([]);
   meses = signal(6);
   carregando = signal(true);
@@ -61,6 +63,14 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
     this.orcamentosService.acompanhar().subscribe({
       next: (lista) => this.orcamentos.set(lista)
+    });
+
+    this.dashboardService.obterPrevisao(3).subscribe({
+      next: (prev) => this.previsao.set(prev)
+    });
+
+    this.dashboardService.obterInsights().subscribe({
+      next: (lista) => this.insights.set(lista)
     });
 
     this.dashboardService.obterResumo(this.meses()).subscribe({

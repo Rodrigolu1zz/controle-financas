@@ -58,7 +58,32 @@
           </strong>
         </div>
       </article>
+      @if (previsao(); as prev) {
+        <article class="kpi-card">
+          <span class="kpi-icone resultado">↗</span>
+          <div>
+            <small>Previsto fim do mês</small>
+            <strong [class.verde]="prev.saldoPrevistoFimMes >= 0" [class.vermelho]="prev.saldoPrevistoFimMes < 0">
+              {{ prev.saldoPrevistoFimMes | currency:'BRL':'symbol':'1.2-2' }}
+            </strong>
+          </div>
+        </article>
+      }
     </section>
+
+    @if (insights().length > 0) {
+      <section class="insights-grid">
+        @for (ins of insights(); track ins.titulo) {
+          <article class="insight-card" [class]="ins.tipo.toLowerCase()">
+            <div class="insight-topo">
+              <span class="insight-dot"></span>
+              <strong>{{ ins.titulo }}</strong>
+            </div>
+            <p>{{ ins.descricao }}</p>
+          </article>
+        }
+      </section>
+    }
 
     <section class="grid-graficos">
       <article class="card-painel">
@@ -99,6 +124,32 @@
         }
       </article>
     </section>
+
+    @if (previsao(); as prev) {
+      <section class="card-painel card-previsao-dash">
+        <div class="painel-header">
+          <h3>Projeção de fluxo de caixa (próximos 3 meses)</h3>
+          <small class="meta-previsao">Baseado no saldo atual + pendências + faturas + recorrências</small>
+        </div>
+        <div class="previsao-grid">
+          @for (m of prev.meses; track m.label) {
+            <article class="previsao-mes-card">
+              <div class="previsao-mes-topo">
+                <strong>{{ m.label }}</strong>
+                <strong class="previsao-saldo" [class.verde]="m.saldoPrevisto >= 0" [class.vermelho]="m.saldoPrevisto < 0">
+                  {{ m.saldoPrevisto | currency:'BRL':'symbol':'1.2-2' }}
+                </strong>
+              </div>
+              <div class="previsao-linhas">
+                <span>A receber: <strong class="verde">+ {{ m.receitasPendentes | currency:'BRL':'symbol':'1.2-2' }}</strong></span>
+                <span>Despesas avulsas: <strong class="vermelho">- {{ m.despesasAvulsasPendentes | currency:'BRL':'symbol':'1.2-2' }}</strong></span>
+                <span>Faturas de cartão: <strong class="vermelho">- {{ m.faturasPendentes | currency:'BRL':'symbol':'1.2-2' }}</strong></span>
+              </div>
+            </article>
+          }
+        </div>
+      </section>
+    }
 
     @if (orcamentos().length > 0) {
       <section class="card-painel card-orcamentos-dash">

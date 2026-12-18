@@ -38,12 +38,40 @@ export interface DashboardResumo {
   ultimasMovimentacoes: MovimentacaoRecente[];
 }
 
+export interface MesPrevisao {
+  label: string;
+  receitasPendentes: number;
+  despesasAvulsasPendentes: number;
+  faturasPendentes: number;
+  saldoPrevisto: number;
+}
+
+export interface DashboardPrevisao {
+  saldoAtual: number;
+  saldoPrevistoFimMes: number;
+  meses: MesPrevisao[];
+}
+
+export interface DashboardInsight {
+  tipo: 'POSITIVO' | 'ATENCAO' | 'ALERTA' | 'INFO';
+  titulo: string;
+  descricao: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class DashboardService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = `${environment.apiUrl}/dashboard/resumo`;
+  private readonly baseUrl = `${environment.apiUrl}/dashboard`;
 
   obterResumo(meses = 6): Observable<DashboardResumo> {
-    return this.http.get<DashboardResumo>(`${this.apiUrl}?meses=${meses}`);
+    return this.http.get<DashboardResumo>(`${this.baseUrl}/resumo?meses=${meses}`);
+  }
+
+  obterPrevisao(meses = 3): Observable<DashboardPrevisao> {
+    return this.http.get<DashboardPrevisao>(`${this.baseUrl}/previsao?meses=${meses}`);
+  }
+
+  obterInsights(): Observable<DashboardInsight[]> {
+    return this.http.get<DashboardInsight[]>(`${this.baseUrl}/insights`);
   }
 }
