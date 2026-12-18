@@ -70,9 +70,9 @@
 
   <div class="barra-filtros-linha">
     <div class="abas">
-      @for (st of ['TODOS', 'PENDENTE', 'PARCIAL', 'CONCLUIDA']; track st) {
+      @for (st of ['TODOS', 'PENDENTE', 'PARCIAL', 'CONCLUIDA', 'CANCELADA']; track st) {
         <button type="button" class="aba" [class.ativa]="filtroStatus() === st" (click)="filtroStatus.set($any(st))">
-          {{ st }}
+          {{ st === 'CANCELADA' ? 'CANCELADAS' : st }}
         </button>
       }
     </div>
